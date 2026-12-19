@@ -852,6 +852,91 @@ dialog .campo-link input {
   color: var(--tinta-suave);
 }
 
+/* comentário de revisão ancorado a um trecho do preview */
+.bloco-comentavel {
+  position: relative;
+}
+
+.botao-comentar {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--borda);
+  background: var(--papel);
+  color: var(--tinta-suave);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.bloco-comentavel:hover .botao-comentar,
+.botao-comentar:focus-visible {
+  opacity: 1;
+}
+
+.bloco-comentavel.tem-comentario {
+  outline: 2px solid var(--obra-claro);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.caixa-comentario,
+.comentario-existente {
+  max-width: 700px;
+  margin: 0 auto 16px;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13.5px;
+}
+.caixa-comentario {
+  background: var(--creme-forte);
+  border: 2px dashed var(--obra-claro);
+}
+.comentario-existente {
+  background: #fff9e6;
+  border: 2px solid var(--obra-claro);
+}
+.caixa-comentario .rotulo-comentario {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+.comentario-existente strong {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tinta-suave);
+}
+.comentario-existente .texto {
+  margin: 4px 0 8px;
+  white-space: pre-wrap;
+}
+.caixa-comentario textarea {
+  width: 100%;
+  font: inherit;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 2px solid var(--borda);
+  background: var(--papel);
+  margin: 0 0 8px;
+  resize: vertical;
+  min-height: 60px;
+}
+.caixa-comentario .acoes,
+.comentario-existente .acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 /* aproximação do layout lado a lado do site — não é pixel-perfect, só serve
    para conferir a intenção antes de abrir o site de verdade */
 .prosa .post-lado-a-lado {

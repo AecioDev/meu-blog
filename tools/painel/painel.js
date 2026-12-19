@@ -141,6 +141,9 @@ function montarCard(card) {
   for (const p of card.pendencias) {
     meta.append(el('span', 'chip alerta', p.texto));
   }
+  if (card.comentarios && card.comentarios.length) {
+    meta.append(el('span', 'chip', `💬 ${card.comentarios.length}`));
+  }
   botao.append(meta);
 
   botao.addEventListener('click', () => abrirDetalhe(card));
@@ -166,12 +169,75 @@ function abrirDetalhe(card) {
   if (card.origem === 'rascunho' && card.corpo && card.corpo.trim()) {
     const preview = el('button', 'botao-secundario', 'Pré-visualizar rascunho');
     preview.type = 'button';
-    preview.title = 'Abre o texto do rascunho formatado, numa aba nova';
+    preview.title = 'Abre o texto do rascunho formatado, numa aba nova — passe o mouse num trecho para comentar';
     preview.style.marginTop = '8px';
     preview.addEventListener('click', () => {
       window.open(`/preview/${encodeURIComponent(card.slug)}`, '_blank', 'noopener');
     });
     alvo.append(preview);
+  }
+
+  // rascunho abandonado não precisa continuar ocupando espaço no quadro —
+  // só se aplica a quem ainda está em drafts/, nunca ao que já está na
+  // collection (lá dentro é arquivo do site, não sobra do painel)
+  if (card.origem === 'rascunho') {
+    const excluirRascunho = el('button', 'botao-secundario', 'Excluir rascunho');
+    excluirRascunho.type = 'button';
+    excluirRascunho.title = 'Apaga a pasta deste rascunho em drafts/ — não pode ser desfeito';
+    excluirRascunho.style.marginTop = '8px';
+    if (card.corpo && card.corpo.trim()) excluirRascunho.style.marginLeft = '8px';
+    excluirRascunho.addEventListener('click', async () => {
+      if (
+        !confirm(`Excluir o rascunho "${card.titulo}"? Isso apaga a pasta em drafts/ e não pode ser desfeito.`)
+      ) {
+        return;
+      }
+      await api(`/api/rascunhos/${encodeURIComponent(card.slug)}`, { method: 'DELETE' });
+      $('#dialogo-card').close();
+      await carregar();
+    });
+    alvo.append(excluirRascunho);
+  }
+
+  // --- comentários de revisão deixados na pré-visualização ---
+  if (card.comentarios && card.comentarios.length) {
+    const listaComentarios = el('div', 'produtos-lista');
+    listaComentarios.hidden = true;
+
+    const alternarComentarios = el('button', 'toggle-secao');
+    alternarComentarios.type = 'button';
+    const atualizarAlternarComentarios = () => {
+      const seta = listaComentarios.hidden ? '▸' : '▾';
+      alternarComentarios.textContent = `${seta} Comentários de revisão (${card.comentarios.length})`;
+    };
+    atualizarAlternarComentarios();
+    alternarComentarios.addEventListener('click', () => {
+      listaComentarios.hidden = !listaComentarios.hidden;
+      atualizarAlternarComentarios();
+    });
+    alvo.append(alternarComentarios);
+    alvo.append(listaComentarios);
+
+    for (const comentario of card.comentarios) {
+      const linha = el('div', 'produto-linha');
+      if (comentario.trecho) {
+        linha.append(el('p', 'ajuda', `"${comentario.trecho}"`));
+      }
+      linha.append(el('p', null, comentario.texto));
+
+      const excluir = el('button', 'botao-mini', 'Excluir comentário');
+      excluir.type = 'button';
+      excluir.addEventListener('click', async () => {
+        await api(
+          `/api/rascunhos/${encodeURIComponent(card.slug)}/comentarios/${encodeURIComponent(comentario.id)}`,
+          { method: 'DELETE' }
+        );
+        $('#dialogo-card').close();
+        await carregar();
+      });
+      linha.append(excluir);
+      listaComentarios.append(linha);
+    }
   }
 
   // --- produtos citados (recolhido por padrão: lista comprida empurra o

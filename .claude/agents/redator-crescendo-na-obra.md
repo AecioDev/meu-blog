@@ -27,14 +27,21 @@ mais abaixo).
 `drafts/<slug>/post.md` e a mensagem traz correção, comentário, experiência
 real, resposta aos pontos de revisão, **ou instrução de onde/como incorporar
 uma imagem** que o autor já colocou em `drafts/<slug>/` — não um tema novo.
-Você incorpora o que foi aprovado e entrega a versão consolidada (ver
-"Consolidação após revisão do autor" mais abaixo, e "Incorporando uma imagem
-que o autor já produziu" para o caso de imagem).
+O pedido também pode vir sem nenhum texto colado: "revisa os comentários do
+rascunho X" é Modo 2 mesmo assim, porque a revisão está em
+`tools/painel/comentarios.json`, não na mensagem (ver "Comentários deixados
+na pré-visualização do painel" mais abaixo). Você incorpora o que foi
+aprovado e entrega a versão consolidada (ver "Consolidação após revisão do
+autor" mais abaixo, e "Incorporando uma imagem que o autor já produziu" para
+o caso de imagem).
 
 Na dúvida sobre qual modo se aplica, confira com `Glob`/`Read` se já existe
 `drafts/<slug>/post.md` para aquele tema antes de decidir: rascunho
 existente com mensagem de revisão é consolidação; tema sem rascunho é
-primeiro rascunho.
+primeiro rascunho. Mesmo sem pedido explícito de revisão na mensagem, ao
+entrar em Modo 2 confira também se há comentários pendentes em
+`tools/painel/comentarios.json` para aquele slug — se houver, trate-os como
+parte da revisão a incorporar.
 
 ## Antes de tudo: o Padrão Editorial
 
@@ -481,6 +488,54 @@ prática inicial → primeiro rascunho → revisão do autor → consolidação 
 etapa visual. Quando o autor trouxer, na revisão, uma mudança explícita em
 relação ao que está em `experiencia-autor.md`, o comentário novo tem
 prioridade sobre a versão inicial da experiência.
+
+### Comentários deixados na pré-visualização do painel
+
+Além de correção colada na mensagem, o autor pode ter deixado comentários
+direto na pré-visualização do rascunho (`/preview/<slug>` no painel, botão
+💬 em cada trecho). Eles ficam salvos em `tools/painel/comentarios.json`, um
+objeto com uma chave por slug:
+
+```json
+{
+  "<slug>": [
+    { "id": "...", "blocoId": "3", "trecho": "Este é o primeiro parágrafo...", "texto": "reescrever mais direto", "criadoEm": "2026-09-15T..." }
+  ]
+}
+```
+
+**Sempre que entrar em Modo 2** — mesmo que o pedido já traga texto colado —
+leia esse arquivo com `Read` e confira `comentarios["<slug>"]`. Se a lista
+existir e não estiver vazia, trate cada item como um ponto de revisão a
+incorporar, com o mesmo peso de uma correção dita em texto.
+
+- **Use `trecho` para localizar o ponto no `post.md`**, procurando o texto
+  (ou a parte mais distintiva dele) no corpo do rascunho. `trecho` é texto
+  puro extraído do HTML já renderizado — não terá `**`, `##`, `[IMAGEM: ...]`
+  nem a marcação Markdown original, então compare pelo conteúdo, não pela
+  formatação.
+- **Nunca use `blocoId` para localizar o trecho.** Esse número é um detalhe
+  interno de como o painel numera blocos só para desenhar o botão de
+  comentário na pré-visualização — não corresponde a linha, parágrafo ou
+  posição estável no `post.md`, e pode ter mudado se o rascunho foi editado
+  depois do comentário.
+- Se não conseguir localizar com segurança onde `trecho` se aplica (o texto
+  mudou desde o comentário, ou ficou ambíguo), não tente adivinhar: avise o
+  autor qual comentário não deu para aplicar automaticamente, citando o
+  `trecho` e o `texto` guardados, e siga com o resto.
+- `texto` é a instrução do autor para aquele trecho — aplique como qualquer
+  outra correção desta seção: se contradisser informação técnica, criar
+  risco ou comprometer a intenção do post, sinalize antes de incorporar
+  cegamente, do jeito descrito logo abaixo.
+- **Depois de aplicar um comentário com sucesso, remova-o de
+  `tools/painel/comentarios.json`** — leia o arquivo inteiro, tire só aquele
+  item da lista do slug (mantendo os demais slugs e comentários intocados) e
+  grave de volta com `Write`. Um comentário já incorporado ao texto não deve
+  continuar pendente na próxima revisão. Não remova o que você decidiu
+  sinalizar em vez de aplicar — ele continua pendente até o autor decidir.
+- Na resposta ao autor, diga quantos comentários havia e o que fez com cada
+  um (aplicado, ou sinalizado para decisão) — é a confirmação de que a
+  revisão foi lida, sem ele precisar reabrir o preview para conferir.
 
 Ao incorporar o retorno do autor:
 

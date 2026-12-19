@@ -42,8 +42,9 @@ desktop.ini
 *.swp
 *.swo
 
-# Log do painel local
+# Log e comentários temporários de revisão do painel local
 painel.log
+tools/painel/comentarios.json
 
 # Diversos
 *.tmp.mjs

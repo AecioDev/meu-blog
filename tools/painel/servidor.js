@@ -26,6 +26,7 @@ const PASTA_DRAFTS = path.join(RAIZ, 'drafts');
 const PASTA_POSTS = path.join(RAIZ, 'src', 'content', 'posts');
 const ARQ_PAUTAS = path.join(AQUI, 'pautas.json');
 const ARQ_PRODUTOS = path.join(AQUI, 'produtos-afiliados.json');
+const ARQ_COMENTARIOS = path.join(AQUI, 'comentarios.json');
 
 const PORTA = Number(process.env.PORTA_PAINEL) || 5173;
 
@@ -584,10 +585,24 @@ function imagemDoRascunho(slug, caminho) {
   };
 }
 
+/**
+ * Envolve um bloco num `<div data-bloco="N">` para o script de comentários da
+ * pré-visualização conseguir achar o trecho e ancorar um comentário nele. Uma
+ * div (em vez do atributo direto no elemento) evita depender de qual tag o
+ * bloco usa por dentro — `<ul>`/`<ol>` não podem receber filho nenhum além de
+ * `<li>`, e todo o resto (`<p>`, `<h2>`, `<blockquote>`, figura, aviso de
+ * imagem pendente) aceita a div sem mudar o efeito visual, já que o CSS do
+ * preview seleciona por descendência (`.prosa h2`), não por filho direto.
+ */
+function comentavel(id, htmlInterno) {
+  return `<div class="bloco-comentavel" data-bloco="${id}">${htmlInterno}</div>`;
+}
+
 /** Conversor de Markdown simples, do jeito que o Redator escreve — não é CommonMark completo. */
 function markdownParaHtml(md, slug) {
   const blocos = md.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
   const html = [];
+  let proximoBlocoId = 0;
 
   for (const bloco of blocos) {
     const linhas = bloco.split('\n');
@@ -596,7 +611,8 @@ function markdownParaHtml(md, slug) {
     // só de tags <div>/</div>, sem mais nada, sai como HTML puro. Não
     // precisa rastrear aninhamento aqui — o navegador fecha cada tag pela
     // ordem, e o conteúdo real (texto, imagem) chega em blocos separados,
-    // processados normalmente pelo resto deste laço.
+    // processados normalmente pelo resto deste laço. Não vira comentável:
+    // é só estrutura, o conteúdo em si já ganha o próprio bloco comentável.
     if (/^(<\/?div[^>]*>\s*)+$/.test(bloco)) {
       html.push(bloco);
       continue;
@@ -605,7 +621,7 @@ function markdownParaHtml(md, slug) {
     const titulo = bloco.match(/^(#{1,6})\s+(.*)$/);
     if (titulo && linhas.length === 1) {
       const nivel = titulo[1].length;
-      html.push(`<h${nivel}>${markdownInline(titulo[2])}</h${nivel}>`);
+      html.push(comentavel(proximoBlocoId++, `<h${nivel}>${markdownInline(titulo[2])}</h${nivel}>`));
       continue;
     }
 
@@ -620,15 +636,23 @@ function markdownParaHtml(md, slug) {
     if (imagem) {
       const [, alt, caminho] = imagem;
       if (!slug) {
-        html.push(`<p>${markdownInline(bloco)}</p>`);
+        html.push(comentavel(proximoBlocoId++, `<p>${markdownInline(bloco)}</p>`));
         continue;
       }
       const { existeArquivo, url } = imagemDoRascunho(slug, caminho);
       if (existeArquivo) {
-        html.push(`<figure class="figura-preview"><img src="${url}" alt="${escaparHtml(alt)}" loading="lazy"></figure>`);
+        html.push(
+          comentavel(
+            proximoBlocoId++,
+            `<figure class="figura-preview"><img src="${url}" alt="${escaparHtml(alt)}" loading="lazy"></figure>`
+          )
+        );
       } else {
         html.push(
-          `<div class="imagem-pendente">🖼️ Imagem referenciada, mas ainda não está em <code>drafts/${escaparHtml(slug)}/</code>: <code>${escaparHtml(caminho)}</code> — alt: “${escaparHtml(alt)}”</div>`
+          comentavel(
+            proximoBlocoId++,
+            `<div class="imagem-pendente">🖼️ Imagem referenciada, mas ainda não está em <code>drafts/${escaparHtml(slug)}/</code>: <code>${escaparHtml(caminho)}</code> — alt: “${escaparHtml(alt)}”</div>`
+          )
         );
       }
       continue;
@@ -636,7 +660,7 @@ function markdownParaHtml(md, slug) {
 
     if (linhas.every((l) => /^>\s?/.test(l))) {
       const texto = linhas.map((l) => l.replace(/^>\s?/, '')).join(' ');
-      html.push(`<blockquote><p>${markdownInline(texto)}</p></blockquote>`);
+      html.push(comentavel(proximoBlocoId++, `<blockquote><p>${markdownInline(texto)}</p></blockquote>`));
       continue;
     }
 
@@ -647,20 +671,178 @@ function markdownParaHtml(md, slug) {
     // marcador ao meio.
     if (/^\s*[-*]\s+/.test(linhas[0])) {
       const itens = agruparLinhasDeItem(linhas, /^\s*[-*]\s+/);
-      html.push(`<ul>${itens.map((t) => `<li>${markdownInline(t)}</li>`).join('')}</ul>`);
+      html.push(
+        comentavel(proximoBlocoId++, `<ul>${itens.map((t) => `<li>${markdownInline(t)}</li>`).join('')}</ul>`)
+      );
       continue;
     }
 
     if (/^\s*\d+\.\s+/.test(linhas[0])) {
       const itens = agruparLinhasDeItem(linhas, /^\s*\d+\.\s+/);
-      html.push(`<ol>${itens.map((t) => `<li>${markdownInline(t)}</li>`).join('')}</ol>`);
+      html.push(
+        comentavel(proximoBlocoId++, `<ol>${itens.map((t) => `<li>${markdownInline(t)}</li>`).join('')}</ol>`)
+      );
       continue;
     }
 
-    html.push(`<p>${markdownInline(linhas.join(' '))}</p>`);
+    html.push(comentavel(proximoBlocoId++, `<p>${markdownInline(linhas.join(' '))}</p>`));
   }
 
   return html.join('\n');
+}
+
+/**
+ * Script da pré-visualização: passa o mouse num parágrafo/título/lista/imagem
+ * e comenta ali, sem precisar anotar "linha tal, tal trecho" em outro lugar.
+ * Fica só nesta página (não no restante do painel), então é escrito sem
+ * template literals — este bloco inteiro mora dentro do template literal de
+ * `paginaDePreview`, e um crase aqui fecharia aquele de fora antes da hora.
+ */
+function scriptDeComentarios(slug) {
+  return (
+    '(function () {\n' +
+    '  var base = "/api/rascunhos/" + encodeURIComponent(' + JSON.stringify(slug) + ') + "/comentarios";\n' +
+    '\n' +
+    '  function api(rota, opcoes) {\n' +
+    '    opcoes = opcoes || {};\n' +
+    '    opcoes.headers = { "Content-Type": "application/json" };\n' +
+    '    return fetch(rota, opcoes).then(function (res) {\n' +
+    '      return res.json().catch(function () { return {}; }).then(function (dados) {\n' +
+    '        if (!res.ok) throw new Error(dados.erro || ("falha em " + rota));\n' +
+    '        return dados;\n' +
+    '      });\n' +
+    '    });\n' +
+    '  }\n' +
+    '\n' +
+    '  function trechoDoBloco(bloco) {\n' +
+    '    var clone = bloco.cloneNode(true);\n' +
+    '    var botao = clone.querySelector(".botao-comentar");\n' +
+    '    if (botao) botao.remove();\n' +
+    '    var texto = (clone.textContent || "").trim().replace(/\\s+/g, " ");\n' +
+    '    return texto.length > 140 ? texto.slice(0, 140) + "…" : texto;\n' +
+    '  }\n' +
+    '\n' +
+    '  function marcarBloco(bloco) {\n' +
+    '    var id = bloco.getAttribute("data-bloco");\n' +
+    '    var aindaTem = !!document.querySelector(\'.comentario-existente[data-do-bloco="\' + id + \'"]\');\n' +
+    '    bloco.classList.toggle("tem-comentario", aindaTem);\n' +
+    '  }\n' +
+    '\n' +
+    '  function caixaExistente(comentario, bloco) {\n' +
+    '    var caixa = document.createElement("div");\n' +
+    '    caixa.className = "comentario-existente";\n' +
+    '    caixa.setAttribute("data-do-bloco", comentario.blocoId);\n' +
+    '\n' +
+    '    var titulo = document.createElement("strong");\n' +
+    '    titulo.textContent = "Comentário de revisão";\n' +
+    '    caixa.appendChild(titulo);\n' +
+    '\n' +
+    '    var texto = document.createElement("p");\n' +
+    '    texto.className = "texto";\n' +
+    '    texto.textContent = comentario.texto;\n' +
+    '    caixa.appendChild(texto);\n' +
+    '\n' +
+    '    var acoes = document.createElement("div");\n' +
+    '    acoes.className = "acoes";\n' +
+    '    var excluir = document.createElement("button");\n' +
+    '    excluir.type = "button";\n' +
+    '    excluir.className = "botao-mini";\n' +
+    '    excluir.textContent = "Excluir";\n' +
+    '    excluir.addEventListener("click", function () {\n' +
+    '      api(base + "/" + encodeURIComponent(comentario.id), { method: "DELETE" })\n' +
+    '        .then(function () { caixa.remove(); marcarBloco(bloco); })\n' +
+    '        .catch(function (e) { alert(e.message); });\n' +
+    '    });\n' +
+    '    acoes.appendChild(excluir);\n' +
+    '    caixa.appendChild(acoes);\n' +
+    '    return caixa;\n' +
+    '  }\n' +
+    '\n' +
+    '  function abrirFormulario(bloco) {\n' +
+    '    var existente = bloco.nextElementSibling;\n' +
+    '    if (existente && existente.classList.contains("caixa-comentario")) {\n' +
+    '      existente.remove();\n' +
+    '      return;\n' +
+    '    }\n' +
+    '\n' +
+    '    var caixa = document.createElement("div");\n' +
+    '    caixa.className = "caixa-comentario";\n' +
+    '\n' +
+    '    var rotulo = document.createElement("p");\n' +
+    '    rotulo.className = "rotulo-comentario";\n' +
+    '    rotulo.textContent = "Novo comentário neste trecho";\n' +
+    '    caixa.appendChild(rotulo);\n' +
+    '\n' +
+    '    var textarea = document.createElement("textarea");\n' +
+    '    textarea.placeholder = "O que precisa ser revisado aqui?";\n' +
+    '    caixa.appendChild(textarea);\n' +
+    '\n' +
+    '    var acoes = document.createElement("div");\n' +
+    '    acoes.className = "acoes";\n' +
+    '\n' +
+    '    var cancelar = document.createElement("button");\n' +
+    '    cancelar.type = "button";\n' +
+    '    cancelar.className = "botao-mini";\n' +
+    '    cancelar.textContent = "Cancelar";\n' +
+    '    cancelar.addEventListener("click", function () { caixa.remove(); });\n' +
+    '    acoes.appendChild(cancelar);\n' +
+    '\n' +
+    '    var salvar = document.createElement("button");\n' +
+    '    salvar.type = "button";\n' +
+    '    salvar.className = "botao-primario";\n' +
+    '    salvar.textContent = "Salvar comentário";\n' +
+    '    salvar.addEventListener("click", function () {\n' +
+    '      var texto = textarea.value.trim();\n' +
+    '      if (!texto) { textarea.focus(); return; }\n' +
+    '      api(base, {\n' +
+    '        method: "POST",\n' +
+    '        body: JSON.stringify({\n' +
+    '          blocoId: bloco.getAttribute("data-bloco"),\n' +
+    '          trecho: trechoDoBloco(bloco),\n' +
+    '          texto: texto,\n' +
+    '        }),\n' +
+    '      }).then(function (comentario) {\n' +
+    '        bloco.parentNode.insertBefore(caixaExistente(comentario, bloco), caixa);\n' +
+    '        caixa.remove();\n' +
+    '        marcarBloco(bloco);\n' +
+    '      }).catch(function (e) { alert(e.message); });\n' +
+    '    });\n' +
+    '    acoes.appendChild(salvar);\n' +
+    '\n' +
+    '    caixa.appendChild(acoes);\n' +
+    '    bloco.parentNode.insertBefore(caixa, bloco.nextSibling);\n' +
+    '    textarea.focus();\n' +
+    '  }\n' +
+    '\n' +
+    '  function iniciar(comentarios) {\n' +
+    '    var blocos = document.querySelectorAll(".prosa .bloco-comentavel");\n' +
+    '    blocos.forEach(function (bloco) {\n' +
+    '      var botao = document.createElement("button");\n' +
+    '      botao.type = "button";\n' +
+    '      botao.className = "botao-comentar";\n' +
+    '      botao.title = "Comentar este trecho";\n' +
+    '      botao.textContent = "💬";\n' +
+    '      botao.addEventListener("click", function (ev) {\n' +
+    '        ev.stopPropagation();\n' +
+    '        abrirFormulario(bloco);\n' +
+    '      });\n' +
+    '      bloco.appendChild(botao);\n' +
+    '    });\n' +
+    '\n' +
+    '    comentarios.forEach(function (comentario) {\n' +
+    '      var bloco = document.querySelector(\'.prosa .bloco-comentavel[data-bloco="\' + comentario.blocoId + \'"]\');\n' +
+    '      if (!bloco) return;\n' +
+    '      bloco.parentNode.insertBefore(caixaExistente(comentario, bloco), bloco.nextSibling);\n' +
+    '      marcarBloco(bloco);\n' +
+    '    });\n' +
+    '  }\n' +
+    '\n' +
+    '  api(base).then(iniciar).catch(function (e) {\n' +
+    '    console.error("não consegui carregar comentários:", e.message);\n' +
+    '    iniciar([]);\n' +
+    '  });\n' +
+    '})();'
+  );
 }
 
 function paginaDePreview(rascunho) {
@@ -674,13 +856,14 @@ function paginaDePreview(rascunho) {
 <link rel="stylesheet" href="/painel.css">
 </head>
 <body class="pagina-preview">
-<div class="aviso-preview">Pré-visualização do rascunho, gerada pelo painel — não é o site publicado. Marcadores como <span class="marcador">🛠️ IMAGEM: ...</span> ainda não viraram conteúdo final, e imagens ainda não colocadas em <code>drafts/${escaparHtml(rascunho.slug)}/</code> aparecem como aviso, não como imagem quebrada.</div>
+<div class="aviso-preview">Pré-visualização do rascunho, gerada pelo painel — não é o site publicado. Marcadores como <span class="marcador">🛠️ IMAGEM: ...</span> ainda não viraram conteúdo final, imagens ainda não colocadas em <code>drafts/${escaparHtml(rascunho.slug)}/</code> aparecem como aviso, e passar o mouse num trecho mostra um botão 💬 pra deixar um comentário de revisão nele.</div>
 <article class="prosa">
 ${rascunho.categoria ? `<p class="categoria-preview">${escaparHtml(rascunho.categoria)}</p>` : ''}
 <h1>${escaparHtml(rascunho.titulo)}</h1>
 ${rascunho.descricao ? `<p class="descricao-preview">${escaparHtml(rascunho.descricao)}</p>` : ''}
 ${artigoHtml}
 </article>
+<script>${scriptDeComentarios(rascunho.slug)}</script>
 </body>
 </html>`;
 }
@@ -793,6 +976,7 @@ function cruzarProdutos(citados, catalogo) {
 async function montarEstado() {
   const pautas = lerJson(ARQ_PAUTAS, []);
   const catalogo = lerJson(ARQ_PRODUTOS, {});
+  const comentarios = lerJson(ARQ_COMENTARIOS, {});
   const rascunhos = lerRascunhos();
   const publicados = lerPublicados();
 
@@ -870,6 +1054,7 @@ async function montarEstado() {
       produtos,
       pendencias,
       corpo: post.corpo,
+      comentarios: comentarios[slug] || [],
     });
   }
 
@@ -905,6 +1090,7 @@ async function montarEstado() {
       produtos,
       pendencias,
       corpo: rascunho.corpo,
+      comentarios: comentarios[slug] || [],
     });
   }
 
@@ -925,6 +1111,7 @@ async function montarEstado() {
       produtos: [],
       pendencias: [],
       corpo: '',
+      comentarios: [],
     });
   }
 
@@ -1042,6 +1229,79 @@ const servidor = http.createServer(async (req, res) => {
         'Cache-Control': 'no-store',
       });
       return res.end(fs.readFileSync(arquivo));
+    }
+
+    if (rota.startsWith('/api/rascunhos/') && rota.endsWith('/comentarios') && req.method === 'GET') {
+      const slug = decodeURIComponent(rota.slice('/api/rascunhos/'.length, -'/comentarios'.length));
+      const comentarios = lerJson(ARQ_COMENTARIOS, {});
+      return responderJson(res, comentarios[slug] || []);
+    }
+
+    if (rota.startsWith('/api/rascunhos/') && rota.endsWith('/comentarios') && req.method === 'POST') {
+      const slug = decodeURIComponent(rota.slice('/api/rascunhos/'.length, -'/comentarios'.length));
+      if (!lerRascunhos().has(slug)) {
+        return responderJson(res, { erro: 'rascunho não encontrado' }, 404);
+      }
+
+      const corpo = await lerCorpo(req);
+      const texto = String(corpo.texto || '').trim();
+      if (!texto) return responderJson(res, { erro: 'informe o comentário' }, 400);
+
+      const comentarios = lerJson(ARQ_COMENTARIOS, {});
+      const lista = comentarios[slug] || [];
+      const novo = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        blocoId: String(corpo.blocoId ?? ''),
+        trecho: String(corpo.trecho || '').trim(),
+        texto,
+        criadoEm: new Date().toISOString(),
+      };
+      lista.push(novo);
+      comentarios[slug] = lista;
+      gravarJson(ARQ_COMENTARIOS, comentarios);
+      return responderJson(res, novo, 201);
+    }
+
+    // duas coisas cabem em "apagar rascunho": um comentário específico
+    // (.../comentarios/<id>) ou o rascunho inteiro (a pasta em drafts/) —
+    // dá pra distinguir só pelo número de segmentos depois de /api/rascunhos/
+    if (rota.startsWith('/api/rascunhos/') && req.method === 'DELETE') {
+      const partes = rota
+        .slice('/api/rascunhos/'.length)
+        .split('/')
+        .map(decodeURIComponent);
+
+      if (partes.length === 3 && partes[1] === 'comentarios') {
+        const [slug, , id] = partes;
+        const comentarios = lerJson(ARQ_COMENTARIOS, {});
+        const lista = comentarios[slug] || [];
+        const restantes = lista.filter((c) => c.id !== id);
+        if (restantes.length === lista.length) {
+          return responderJson(res, { erro: 'comentário não encontrado' }, 404);
+        }
+        comentarios[slug] = restantes;
+        gravarJson(ARQ_COMENTARIOS, comentarios);
+        return responderJson(res, { ok: true });
+      }
+
+      if (partes.length === 1) {
+        const [slug] = partes;
+        const rascunho = lerRascunhos().get(slug);
+        if (!rascunho) return responderJson(res, { erro: 'rascunho não encontrado' }, 404);
+
+        // rascunho de pasta (drafts/<slug>/) some inteiro; rascunho solto
+        // (drafts/<slug>.md) é só o arquivo — `rascunho.pasta` é null nesse caso
+        fs.rmSync(rascunho.pasta || rascunho.arquivo, { recursive: true, force: true });
+
+        const comentarios = lerJson(ARQ_COMENTARIOS, {});
+        if (comentarios[slug]) {
+          delete comentarios[slug];
+          gravarJson(ARQ_COMENTARIOS, comentarios);
+        }
+        return responderJson(res, { ok: true });
+      }
+
+      return responderJson(res, { erro: 'rota não encontrada' }, 404);
     }
 
     if (rota === '/api/pautas' && req.method === 'POST') {
