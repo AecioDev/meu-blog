@@ -541,104 +541,317 @@ function desenharListaDePosts() {
 }
 
 // ---------------------------------------------------------------------------
-// produtos
+// produtos (data grid com busca, filtros rápidos, ordenação e toggles)
+
+let filtroProduto = 'todos';
+let ordenacaoProdutos = { campo: 'nome', direcao: 'asc' };
+
+const ROTULO_LOJA_CURTO = {
+  linkMercadoLivre: 'Mercado Livre',
+  linkAmazon: 'Amazon',
+  linkShopee: 'Shopee',
+};
+
+const ICONES_ACAO = {
+  editar:
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  conferir:
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+  remover:
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+};
+
+function normalizarTexto(texto) {
+  return String(texto || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function diasDesdeData(data) {
+  if (!data) return null;
+  const quando = new Date(data + 'T00:00:00');
+  if (Number.isNaN(quando.getTime())) return null;
+  return Math.floor((Date.now() - quando.getTime()) / 86400000);
+}
+
+async function alternarFlagProduto(chave, produto, campo, botao) {
+  botao.disabled = true;
+  try {
+    await api(`/api/produtos/${encodeURIComponent(chave)}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        nome: produto.nome,
+        tags: produto.tags || '',
+        linkAmazon: produto.linkAmazon || '',
+        linkMercadoLivre: produto.linkMercadoLivre || '',
+        linkShopee: produto.linkShopee || '',
+        observacao: produto.observacao || '',
+        ignorar: Boolean(produto.ignorar),
+        destaque: campo === 'destaque' ? !produto.destaque : Boolean(produto.destaque),
+        indicado: campo === 'indicado' ? !produto.indicado : Boolean(produto.indicado),
+        chamada: produto.chamada || '',
+        imagem: produto.imagem || '',
+      }),
+    });
+    await carregar();
+  } catch (e) {
+    alert(e.message);
+    botao.disabled = false;
+  }
+}
 
 function desenharProdutos() {
-  const busca = $('#busca-produto').value.trim().toLowerCase();
+  const busca = normalizarTexto($('#busca-produto').value);
   const lista = $('#lista-produtos');
   lista.textContent = '';
 
-  const entradas = Object.entries(estado.catalogo)
+  const todasEntradas = Object.entries(estado.catalogo);
+
+  const entradas = todasEntradas
     .filter(([, p]) => {
+      const temLink = estado.lojas.some((loja) => (p[loja.campo] || '').trim());
+
+      if (filtroProduto === 'indicados' && (!p.indicado || p.ignorar)) return false;
+      if (filtroProduto === 'destaques' && (!p.destaque || p.ignorar)) return false;
+      if (filtroProduto === 'com-link' && (!temLink || p.ignorar)) return false;
+      if (filtroProduto === 'sem-link' && (temLink || p.ignorar)) return false;
+      if (filtroProduto === 'ignorados' && !p.ignorar) return false;
+
       if (!busca) return true;
-      return (
-        p.nome.toLowerCase().includes(busca) ||
-        (p.tags || '').toLowerCase().includes(busca)
-      );
+      const apelidos = Array.isArray(p.apelidos) ? p.apelidos.join(' ') : '';
+      const alvo = normalizarTexto(`${p.nome} ${p.tags || ''} ${p.chamada || ''} ${apelidos}`);
+      return alvo.includes(busca);
     })
-    .sort((a, b) => a[1].nome.localeCompare(b[1].nome, 'pt-BR'));
+    .sort((a, b) => {
+      const dir = ordenacaoProdutos.direcao === 'asc' ? 1 : -1;
+      if (ordenacaoProdutos.campo === 'atualizadoEm') {
+        const da = a[1].atualizadoEm || '';
+        const db = b[1].atualizadoEm || '';
+        if (da !== db) return da.localeCompare(db) * dir;
+      }
+      return a[1].nome.localeCompare(b[1].nome, 'pt-BR') * dir;
+    });
+
+  const resumo = $('#resumo-produtos');
+  if (resumo) {
+    resumo.textContent = `${entradas.length} de ${todasEntradas.length} produto${
+      todasEntradas.length === 1 ? '' : 's'
+    }`;
+  }
 
   if (!entradas.length) {
     lista.append(
       el(
         'p',
         'vazia',
-        busca
-          ? 'Nenhum produto encontrado com esse termo.'
+        busca || filtroProduto !== 'todos'
+          ? 'Nenhum produto encontrado com esse filtro.'
           : 'Catálogo vazio. Cadastre o primeiro produto no botão acima.'
       )
     );
+    desenharPendenciasCatalogo();
+    return;
   }
 
-  for (const [chave, p] of entradas) {
-    const cartao = el('div', 'produto');
-    cartao.append(el('h3', null, p.nome));
-    if (p.tags) cartao.append(el('span', 'chip', p.tags));
+  const tabela = el('table', 'grid-produtos');
+  const thead = el('thead');
+  const trHead = el('tr');
 
-    const links = el('div', 'links');
-    for (const loja of estado.lojas) {
-      const href = p[loja.campo];
-      if (href) {
-        const a = el('a', 'link-ok', `${loja.nome}: cadastrado`);
+  const criarColunaOrdenavel = (rotulo, campo) => {
+    const th = el('th');
+    const btn = el('button', 'ordenar-col');
+    btn.type = 'button';
+    const ativa = ordenacaoProdutos.campo === campo;
+    const seta = !ativa ? '↕' : ordenacaoProdutos.direcao === 'asc' ? '▲' : '▼';
+    btn.textContent = `${rotulo} ${seta}`;
+    if (ativa) btn.classList.add('ativa');
+    btn.addEventListener('click', () => {
+      if (ordenacaoProdutos.campo === campo) {
+        ordenacaoProdutos.direcao = ordenacaoProdutos.direcao === 'asc' ? 'desc' : 'asc';
+      } else {
+        ordenacaoProdutos = { campo, direcao: campo === 'atualizadoEm' ? 'desc' : 'asc' };
+      }
+      desenharProdutos();
+    });
+    th.append(btn);
+    return th;
+  };
+
+  trHead.append(
+    criarColunaOrdenavel('Produto', 'nome'),
+    el('th', null, 'Lojas'),
+    el('th', null, 'Vitrine'),
+    criarColunaOrdenavel('Conferido', 'atualizadoEm'),
+    el('th', 'col-acoes', 'Ações')
+  );
+  thead.append(trHead);
+  tabela.append(thead);
+
+  const tbody = el('tbody');
+
+  for (const [chave, p] of entradas) {
+    const tr = el('tr');
+    if (p.ignorar) tr.classList.add('linha-ignorada');
+
+    // --- 1. Produto ---
+    const tdNome = el('td', 'col-produto');
+    const wrapNome = el('div', 'produto-celula');
+    if (p.imagem) {
+      const img = el('img', 'produto-thumb');
+      img.src = p.imagem;
+      img.alt = '';
+      img.loading = 'lazy';
+      wrapNome.append(img);
+    }
+    const info = el('div', 'produto-info');
+    info.append(el('strong', 'produto-nome', p.nome));
+
+    const detalhes = [];
+    if (p.chamada) detalhes.push(p.chamada);
+    if (p.observacao) detalhes.push(p.observacao);
+    if (p.apelidos && p.apelidos.length) {
+      detalhes.push('citado como: ' + p.apelidos.join(', '));
+    }
+    if (detalhes.length) {
+      info.append(el('p', 'produto-sub', detalhes.join(' · ')));
+    }
+
+    if (p.tags) {
+      const tagsWrap = el('div', 'produto-tags');
+      for (const t of p.tags.split(',').map((s) => s.trim()).filter(Boolean)) {
+        tagsWrap.append(el('span', 'tag-minimal', t));
+      }
+      if (tagsWrap.childElementCount) info.append(tagsWrap);
+    }
+
+    wrapNome.append(info);
+    tdNome.append(wrapNome);
+
+    // --- 2. Lojas (só mostra o que tem link — zero poluição visual) ---
+    const tdLojas = el('td', 'col-lojas');
+    const lojasWrap = el('div', 'lojas-badges');
+    if (p.ignorar) {
+      lojasWrap.append(el('span', 'status-ignorado', 'Não vale link'));
+    } else {
+      let qtdLinks = 0;
+      for (const loja of estado.lojas) {
+        const href = (p[loja.campo] || '').trim();
+        if (!href) continue;
+        qtdLinks += 1;
+        const rotulo = ROTULO_LOJA_CURTO[loja.campo] || loja.nome;
+        const a = el('a', 'loja-link', `${rotulo} ↗`);
         a.href = href;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        links.append(a);
-      } else {
-        // sem link não é erro: o produto pode simplesmente não existir na loja
-        links.append(el('span', 'vazia', `${loja.nome}: —`));
+        a.title = `Abrir ${loja.nome} em outra aba`;
+        lojasWrap.append(a);
+      }
+      if (!qtdLinks) {
+        lojasWrap.append(el('span', 'sem-valor', 'Sem link'));
       }
     }
-    cartao.append(links);
+    tdLojas.append(lojasWrap);
 
-    if (p.apelidos && p.apelidos.length) {
-      cartao.append(el('p', 'vazia', 'também citado como: ' + p.apelidos.join(', ')));
-    }
-    if (p.destaque) cartao.append(el('span', 'chip', '★ em destaque no blog'));
-    if (p.ignorar) cartao.append(el('p', 'vazia', 'marcado como "não vale link"'));
-    if (p.observacao) cartao.append(el('p', 'vazia', p.observacao));
+    // --- 3. Vitrine (toggles minimalistas diretos na linha) ---
+    const tdVitrine = el('td', 'col-vitrine');
+    const vitrineWrap = el('div', 'vitrine-toggles');
+    const temAlgumLink = estado.lojas.some((loja) => (p[loja.campo] || '').trim());
 
-    if (p.atualizadoEm) {
-      const dias = Math.floor(
-        (Date.now() - new Date(p.atualizadoEm).getTime()) / 86400000
+    if (p.ignorar || !temAlgumLink) {
+      vitrineWrap.append(el('span', 'sem-valor', '—'));
+    } else {
+      const btnIndicado = el(
+        'button',
+        `toggle-vitrine${p.indicado ? ' ligado' : ''}`,
+        '/indicados'
       );
-      const texto =
-        dias <= 0 ? 'links conferidos hoje' : `links conferidos há ${dias} dia${dias > 1 ? 's' : ''}`;
-      const linha = el('p', 'vazia', texto);
-      if (dias >= estado.prazos.conferir) linha.classList.add('link-falta');
-      cartao.append(linha);
+      btnIndicado.type = 'button';
+      btnIndicado.setAttribute('aria-pressed', String(Boolean(p.indicado)));
+      btnIndicado.title = p.indicado
+        ? 'Remover da página /indicados'
+        : 'Mostrar na página /indicados (link da bio)';
+      btnIndicado.addEventListener('click', () =>
+        alternarFlagProduto(chave, p, 'indicado', btnIndicado)
+      );
+      vitrineWrap.append(btnIndicado);
+
+      const btnDestaque = el(
+        'button',
+        `toggle-vitrine${p.destaque ? ' ligado-destaque' : ''}`,
+        'Achados'
+      );
+      btnDestaque.type = 'button';
+      btnDestaque.setAttribute('aria-pressed', String(Boolean(p.destaque)));
+      btnDestaque.title = p.destaque
+        ? 'Remover de "Achados" na lateral do blog'
+        : 'Destacar em "Achados" na lateral do blog';
+      btnDestaque.addEventListener('click', () =>
+        alternarFlagProduto(chave, p, 'destaque', btnDestaque)
+      );
+      vitrineWrap.append(btnDestaque);
+    }
+    tdVitrine.append(vitrineWrap);
+
+    // --- 4. Conferido ---
+    const tdData = el('td', 'col-data');
+    if (!temAlgumLink || p.ignorar) {
+      tdData.append(el('span', 'sem-valor', '—'));
+    } else if (p.atualizadoEm) {
+      const dias = diasDesdeData(p.atualizadoEm);
+      const texto = dias <= 0 ? 'Hoje' : `${dias}d`;
+      const span = el('span', dias >= estado.prazos.conferir ? 'data-alerta' : 'data-ok', texto);
+      span.title = `Conferido em ${p.atualizadoEm}`;
+      tdData.append(span);
+    } else {
+      tdData.append(el('span', 'sem-valor', '—'));
     }
 
-    const menu = el('menu');
-    const editar = el('button', 'botao-secundario', 'Editar');
-    editar.type = 'button';
-    editar.addEventListener('click', () => abrirFormularioProduto(p, chave));
-    menu.append(editar);
+    // --- 5. Ações (botões de ícone ghost) ---
+    const tdAcoes = el('td', 'col-acoes');
+    const acoesWrap = el('div', 'acoes-linha');
 
-    const temAlgumLink = estado.lojas.some((loja) => p[loja.campo]);
-    if (temAlgumLink) {
-      const conferir = el('button', 'botao-secundario', 'Conferi hoje');
+    if (temAlgumLink && !p.ignorar) {
+      const conferir = el('button', 'btn-icone btn-icone-ok');
       conferir.type = 'button';
-      conferir.title = 'Carimba a data sem precisar editar nada';
+      conferir.innerHTML = ICONES_ACAO.conferir;
+      conferir.title = 'Marcar links como conferidos hoje';
+      conferir.setAttribute('aria-label', `Marcar ${p.nome} como conferido hoje`);
       conferir.addEventListener('click', async () => {
         await api(`/api/produtos/${encodeURIComponent(chave)}/conferir`, { method: 'POST' });
         carregar();
       });
-      menu.append(conferir);
+      acoesWrap.append(conferir);
     }
 
-    const apagar = el('button', 'botao-secundario', 'Remover');
+    const editar = el('button', 'btn-icone');
+    editar.type = 'button';
+    editar.innerHTML = ICONES_ACAO.editar;
+    editar.title = 'Editar produto';
+    editar.setAttribute('aria-label', `Editar ${p.nome}`);
+    editar.addEventListener('click', () => abrirFormularioProduto(p, chave));
+    acoesWrap.append(editar);
+
+    const apagar = el('button', 'btn-icone btn-icone-perigo');
     apagar.type = 'button';
+    apagar.innerHTML = ICONES_ACAO.remover;
+    apagar.title = 'Remover produto';
+    apagar.setAttribute('aria-label', `Remover ${p.nome}`);
     apagar.addEventListener('click', async () => {
       if (!confirm(`Remover "${p.nome}" do catálogo?`)) return;
       await api(`/api/produtos/${encodeURIComponent(chave)}`, { method: 'DELETE' });
       carregar();
     });
-    menu.append(apagar);
-    cartao.append(menu);
+    acoesWrap.append(apagar);
+    tdAcoes.append(acoesWrap);
 
-    lista.append(cartao);
+    tr.append(tdNome, tdLojas, tdVitrine, tdData, tdAcoes);
+    tbody.append(tr);
   }
+
+  tabela.append(tbody);
+  lista.append(tabela);
 
   desenharPendenciasCatalogo();
 }
@@ -646,28 +859,32 @@ function desenharProdutos() {
 function desenharRevisaoDeLinks() {
   if (!estado.revisaoDeLinks.length) return null;
 
-  const caixa = el('div', 'aviso');
-  caixa.append(
-    el(
-      'h2',
-      null,
-      `Links pra conferir (revisão a cada ${estado.prazos.conferir} dias)`
-    )
+  const caixa = el('section', 'painel-alerta');
+  const cab = el('header', 'painel-alerta-cab');
+  cab.append(
+    el('h2', null, `Links pra conferir (a cada ${estado.prazos.conferir}d)`),
+    el('span', 'painel-alerta-badge alerta', String(estado.revisaoDeLinks.length))
   );
+  caixa.append(cab);
 
-  const ul = el('ul');
+  const ul = el('ul', 'painel-alerta-lista');
   for (const item of estado.revisaoDeLinks) {
-    const li = el('li');
-    const quanto = `há ${item.dias} dia${item.dias > 1 ? 's' : ''}`;
-    li.append(
-      document.createTextNode(
-        `${item.nome} — conferido ${quanto}${item.atrasado ? ' (atrasado)' : ''}`
+    const li = el('li', 'alerta-linha');
+
+    const info = el('div', 'alerta-info');
+    info.append(el('span', 'alerta-nome', item.nome));
+    info.append(
+      el(
+        'span',
+        item.atrasado ? 'alerta-meta data-alerta' : 'alerta-meta',
+        `${item.dias}d${item.atrasado ? ' · atrasado' : ''}`
       )
     );
-    if (item.atrasado) li.classList.add('link-falta');
+    li.append(info);
 
-    const b = el('button', null, 'conferi hoje');
+    const b = el('button', 'btn-acao-lista', 'Conferi');
     b.type = 'button';
+    b.title = 'Marcar como conferido hoje';
     b.addEventListener('click', async () => {
       await api(`/api/produtos/${encodeURIComponent(item.chave)}/conferir`, { method: 'POST' });
       carregar();
@@ -682,34 +899,53 @@ function desenharRevisaoDeLinks() {
 function desenharPendenciasCatalogo() {
   const alvo = $('#pendencias-catalogo');
   alvo.textContent = '';
+  alvo.className = 'pendencias-grid';
 
   const revisao = desenharRevisaoDeLinks();
   if (revisao) alvo.append(revisao);
 
-  if (!estado.pendenciasDeProduto.length) return;
-
-  const caixa = el('div', 'aviso');
-  caixa.append(el('h2', null, 'Produtos citados nos posts que ainda travam a monetização'));
-
-  const ul = el('ul');
-  for (const p of estado.pendenciasDeProduto) {
-    const li = el('li');
-    const situacao =
-      p.situacao === 'nao-cadastrado'
-        ? 'não está no catálogo'
-        : 'cadastrado, mas sem link nenhum';
-    li.append(document.createTextNode(`${p.nome} — ${situacao} · citado em: ${p.posts.join(', ')}`));
-
-    const b = el('button', null, p.situacao === 'nao-cadastrado' ? 'cadastrar' : 'completar');
-    b.type = 'button';
-    b.addEventListener('click', () =>
-      abrirFormularioProduto(p.produto || { nome: p.nome }, p.produto ? p.chave : null)
+  if (estado.pendenciasDeProduto.length) {
+    const caixa = el('section', 'painel-alerta');
+    const cab = el('header', 'painel-alerta-cab');
+    cab.append(
+      el('h2', null, 'Citados nos posts sem link'),
+      el('span', 'painel-alerta-badge', String(estado.pendenciasDeProduto.length))
     );
-    li.append(b);
-    ul.append(li);
+    caixa.append(cab);
+
+    const ul = el('ul', 'painel-alerta-lista');
+    for (const p of estado.pendenciasDeProduto) {
+      const li = el('li', 'alerta-linha');
+
+      const info = el('div', 'alerta-info');
+      const nome = el('span', 'alerta-nome', p.nome);
+      nome.title = p.nome;
+      info.append(nome);
+
+      const situacao =
+        p.situacao === 'nao-cadastrado' ? 'não cadastrado' : 'sem link';
+      const sub = el('span', 'alerta-meta', `${situacao} · ${p.posts.join(', ')}`);
+      sub.title = `${situacao} · citado em: ${p.posts.join(', ')}`;
+      info.append(sub);
+      li.append(info);
+
+      const b = el(
+        'button',
+        'btn-acao-lista',
+        p.situacao === 'nao-cadastrado' ? 'Cadastrar' : 'Completar'
+      );
+      b.type = 'button';
+      b.addEventListener('click', () =>
+        abrirFormularioProduto(p.produto || { nome: p.nome }, p.produto ? p.chave : null)
+      );
+      li.append(b);
+      ul.append(li);
+    }
+    caixa.append(ul);
+    alvo.append(caixa);
   }
-  caixa.append(ul);
-  alvo.append(caixa);
+
+  alvo.hidden = !alvo.childElementCount;
 }
 
 /**
@@ -931,7 +1167,9 @@ function abrirFormularioProduto(produto = {}, chave = null) {
   form.observacao.value = produto.observacao || '';
   form.ignorar.checked = Boolean(produto.ignorar);
   form.destaque.checked = Boolean(produto.destaque);
+  form.indicado.checked = Boolean(produto.indicado);
   form.chamada.value = produto.chamada || '';
+  form.imagem.value = produto.imagem || '';
   form.dataset.chave = chave || '';
   // os valores mudaram sem evento de digitação: reavalia os atalhos
   $$('.abrir-link').forEach((b) => {
@@ -964,6 +1202,13 @@ $$('.menu button').forEach((b) =>
 
 $('#recarregar').addEventListener('click', carregar);
 $('#busca-produto').addEventListener('input', desenharProdutos);
+$$('#filtros-produto button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    filtroProduto = btn.dataset.filtroProd || 'todos';
+    $$('#filtros-produto button').forEach((b) => b.classList.toggle('ativo', b === btn));
+    desenharProdutos();
+  });
+});
 $('#busca-post').addEventListener('input', desenharListaDePosts);
 $('#so-pendentes').addEventListener('change', desenharListaDePosts);
 
@@ -1084,7 +1329,9 @@ $('#form-produto').addEventListener('submit', async (evento) => {
       observacao: form.observacao.value,
       ignorar: form.ignorar.checked,
       destaque: form.destaque.checked,
+      indicado: form.indicado.checked,
       chamada: form.chamada.value,
+      imagem: form.imagem.value,
     };
     // editando um produto já cadastrado: atualiza no lugar, sem trocar a
     // chave (renomear não pode virar um cadastro duplicado no catálogo)

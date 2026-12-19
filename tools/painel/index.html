@@ -57,16 +57,29 @@
 
       <!-- ================= PRODUTOS ================= -->
       <section id="tela-produtos" hidden>
-        <div class="barra-acoes">
-          <button type="button" id="abrir-novo-produto" class="botao-primario">+ Novo produto</button>
-          <label class="busca">
-            <span class="sr-only">Buscar produto</span>
-            <input type="search" id="busca-produto" placeholder="Buscar por nome ou tag..." />
-          </label>
+        <div class="barra-produtos">
+          <div class="barra-produtos-esq">
+            <button type="button" id="abrir-novo-produto" class="btn-novo-prod">+ Novo produto</button>
+            <label class="busca-minimal">
+              <span class="sr-only">Buscar produto</span>
+              <input type="search" id="busca-produto" placeholder="Buscar por nome, tag ou apelido..." />
+            </label>
+          </div>
+          <div class="barra-produtos-dir">
+            <div id="filtros-produto" class="filtros-produto" role="group" aria-label="Filtrar produtos">
+              <button type="button" data-filtro-prod="todos" class="ativo">Todos</button>
+              <button type="button" data-filtro-prod="indicados">/indicados</button>
+              <button type="button" data-filtro-prod="destaques">Achados</button>
+              <button type="button" data-filtro-prod="com-link">Com link</button>
+              <button type="button" data-filtro-prod="sem-link">Sem link</button>
+              <button type="button" data-filtro-prod="ignorados">Ignorados</button>
+            </div>
+            <p id="resumo-produtos" class="resumo"></p>
+          </div>
         </div>
 
         <div id="pendencias-catalogo"></div>
-        <div id="lista-produtos" class="lista-produtos"></div>
+        <div id="lista-produtos" class="grid-produtos-wrap"></div>
       </section>
     </main>
 
@@ -201,9 +214,19 @@
           <span>Destacar em "Achados" na lateral do blog</span>
         </label>
 
+        <label class="linha">
+          <input type="checkbox" name="indicado" />
+          <span>Mostrar na página /indicados (link da bio)</span>
+        </label>
+
         <label>
-          Chamada do destaque (opcional)
+          Chamada curta (opcional — usada em Achados e /indicados)
           <input type="text" name="chamada" placeholder="ex: o que resolve 90% dos entupimentos" autocomplete="off" />
+        </label>
+
+        <label>
+          URL da imagem do produto (opcional — usada em /indicados)
+          <input type="text" name="imagem" placeholder="https://... ou /images/..." autocomplete="off" />
         </label>
 
         <p class="erro" data-erro hidden></p>
