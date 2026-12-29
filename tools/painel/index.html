@@ -60,6 +60,14 @@
         <div class="barra-produtos">
           <div class="barra-produtos-esq">
             <button type="button" id="abrir-novo-produto" class="btn-novo-prod">+ Novo produto</button>
+            <button
+              type="button"
+              id="buscar-fotos-lote"
+              class="btn-sec-minimal"
+              title="Busca automaticamente a foto dos produtos sem imagem usando o link do Mercado Livre"
+            >
+              Buscar fotos
+            </button>
             <label class="busca-minimal">
               <span class="sr-only">Buscar produto</span>
               <input type="search" id="busca-produto" placeholder="Buscar por nome, tag ou apelido..." />
@@ -226,8 +234,21 @@
 
         <label>
           URL da imagem do produto (opcional — usada em /indicados)
-          <input type="text" name="imagem" placeholder="https://... ou /images/..." autocomplete="off" />
+          <span class="campo-link">
+            <input type="text" name="imagem" placeholder="https://... ou /images/..." autocomplete="off" />
+            <button
+              type="button"
+              id="buscar-foto-produto"
+              class="botao-secundario btn-buscar-foto"
+              title="Busca a foto automaticamente a partir do link do Mercado Livre"
+            >
+              Buscar do link
+            </button>
+          </span>
         </label>
+        <div id="preview-imagem-produto" class="preview-imagem-produto" hidden>
+          <img alt="Pré-visualização do produto" referrerpolicy="no-referrer" />
+        </div>
 
         <p class="erro" data-erro hidden></p>
 

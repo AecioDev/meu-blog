@@ -20,7 +20,7 @@ import { Icon } from 'astro-icon/components';
 import BaseHead from '../components/BaseHead.astro';
 import { SITE_LANG, SITE_TITLE } from '../consts';
 import catalogo from '../../tools/painel/produtos-afiliados.json';
-import { ICONE_LUPA } from '../utils/icones';
+import { ICONE_CAIXA, ICONE_LUPA } from '../utils/icones';
 
 const LOJAS = [
   { campo: 'linkMercadoLivre', nome: 'Mercado Livre', estilo: 'ml' },
@@ -291,69 +291,75 @@ const tagsFiltro = [...mapaTags.values()]
                   data-tags={item.tagsNorm.join('|')}
                   class="rounded-xl border border-borda bg-papel p-3.5 shadow-2xs transition-colors hover:border-tinta/20"
                 >
-                  <div class="flex items-start gap-3">
-                    {item.imagem && (
-                      <img
-                        src={item.imagem}
-                        alt={item.nome}
-                        loading="lazy"
-                        decoding="async"
-                        class="h-16 w-16 shrink-0 rounded-lg border border-borda bg-creme object-cover"
-                      />
-                    )}
-                    <div class="min-w-0 flex-1">
-                      <h2 class="font-titulo text-[0.95rem] font-semibold leading-snug text-tinta">
-                        {item.nome}
-                      </h2>
-                      {item.chamada && (
-                        <p class="mt-0.5 text-[0.8125rem] leading-snug text-tinta-suave">
-                          {item.chamada}
-                        </p>
-                      )}
-                      {item.tags.length > 0 && (
-                        <div class="mt-2 flex flex-wrap gap-1">
-                          {item.tags.slice(0, 3).map((tag) => (
-                            <span class="rounded bg-creme-forte px-1.5 py-0.5 text-[11px] font-medium text-tinta-fraca">
-                              {formatarTag(tag)}
-                            </span>
-                          ))}
-                        </div>
+                  <div class="flex items-stretch gap-3.5">
+                    <div class="flex h-20 w-20 shrink-0 items-center justify-center self-center overflow-hidden rounded-lg border border-borda bg-papel p-1.5 sm:h-24 sm:w-24">
+                      {item.imagem ? (
+                        <img
+                          src={item.imagem}
+                          alt={item.nome}
+                          loading="lazy"
+                          decoding="async"
+                          referrerpolicy="no-referrer"
+                          class="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <Icon
+                          name={ICONE_CAIXA}
+                          class="h-7 w-7 text-borda"
+                          aria-hidden="true"
+                        />
                       )}
                     </div>
-                  </div>
+                    <div class="flex min-w-0 flex-1 flex-col justify-between gap-2.5">
+                      <div>
+                        <h2 class="font-titulo text-[0.95rem] font-semibold leading-snug text-tinta [text-wrap:wrap]">
+                          {item.nome}
+                        </h2>
+                        {item.tags.length > 0 && (
+                          <div class="mt-1.5 flex flex-wrap gap-1">
+                            {item.tags.slice(0, 3).map((tag) => (
+                              <span class="rounded bg-creme-forte px-1.5 py-0.5 text-[11px] font-medium text-tinta-fraca">
+                                {formatarTag(tag)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
 
-                  <div class="mt-3 flex flex-wrap gap-2 border-t border-creme-forte pt-3">
-                    {item.lojas.map((loja, idx) => (
-                      <a
-                        href={loja.href}
-                        rel="sponsored nofollow noopener"
-                        target="_blank"
-                        class:list={[
-                          'inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
-                          idx === 0
-                            ? 'bg-tinta text-papel hover:bg-tinta-suave'
-                            : 'border border-borda bg-creme text-tinta hover:border-tinta/30 hover:bg-creme-forte',
-                        ]}
-                      >
-                        <span
-                          aria-hidden="true"
-                          class:list={[
-                            'h-1.5 w-1.5 rounded-full',
-                            loja.estilo === 'ml'
-                              ? 'bg-obra-300'
-                              : loja.estilo === 'amazon'
-                                ? idx === 0
-                                  ? 'bg-obra-200'
-                                  : 'bg-obra-500'
-                                : 'bg-tijolo-500',
-                          ]}
-                        />
-                        <span>{loja.nome}</span>
-                        <span aria-hidden="true" class="opacity-60">
-                          ↗
-                        </span>
-                      </a>
-                    ))}
+                      <div class="flex flex-wrap gap-2">
+                        {item.lojas.map((loja, idx) => (
+                          <a
+                            href={loja.href}
+                            rel="sponsored nofollow noopener"
+                            target="_blank"
+                            class:list={[
+                              'inline-flex min-h-9 min-w-[115px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
+                              idx === 0
+                                ? 'bg-tinta text-papel hover:bg-tinta-suave'
+                                : 'border border-borda bg-creme text-tinta hover:border-tinta/30 hover:bg-creme-forte',
+                            ]}
+                          >
+                            <span
+                              aria-hidden="true"
+                              class:list={[
+                                'h-1.5 w-1.5 rounded-full',
+                                loja.estilo === 'ml'
+                                  ? 'bg-obra-300'
+                                  : loja.estilo === 'amazon'
+                                    ? idx === 0
+                                      ? 'bg-obra-200'
+                                      : 'bg-obra-500'
+                                    : 'bg-tijolo-500',
+                              ]}
+                            />
+                            <span>{loja.nome}</span>
+                            <span aria-hidden="true" class="opacity-60">
+                              ↗
+                            </span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </li>
               ))}

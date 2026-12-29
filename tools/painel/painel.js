@@ -703,6 +703,7 @@ function desenharProdutos() {
       img.src = p.imagem;
       img.alt = '';
       img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
       wrapNome.append(img);
     }
     const info = el('div', 'produto-info');
@@ -1170,6 +1171,7 @@ function abrirFormularioProduto(produto = {}, chave = null) {
   form.indicado.checked = Boolean(produto.indicado);
   form.chamada.value = produto.chamada || '';
   form.imagem.value = produto.imagem || '';
+  atualizarPreviewImagemProduto();
   form.dataset.chave = chave || '';
   // os valores mudaram sem evento de digitação: reavalia os atalhos
   $$('.abrir-link').forEach((b) => {
@@ -1246,6 +1248,75 @@ $('#abrir-nova-pauta').addEventListener('click', () => {
 });
 
 $('#abrir-novo-produto').addEventListener('click', () => abrirFormularioProduto());
+
+function atualizarPreviewImagemProduto() {
+  const form = $('#form-produto');
+  const box = $('#preview-imagem-produto');
+  if (!form || !box) return;
+  const url = form.imagem.value.trim();
+  const img = box.querySelector('img');
+  if (/^(https?:\/\/|\/)/i.test(url)) {
+    img.src = url;
+    box.hidden = false;
+  } else {
+    img.removeAttribute('src');
+    box.hidden = true;
+  }
+}
+
+$('#form-produto [name="imagem"]').addEventListener('input', atualizarPreviewImagemProduto);
+
+$('#buscar-foto-produto').addEventListener('click', async (ev) => {
+  const btn = ev.currentTarget;
+  const form = $('#form-produto');
+  const erro = form.querySelector('[data-erro]');
+  const link = form.linkMercadoLivre.value.trim() || form.linkAmazon.value.trim();
+  if (!link) {
+    erro.textContent = 'Preencha primeiro o link do Mercado Livre (ou Amazon) para buscar a foto.';
+    erro.hidden = false;
+    return;
+  }
+  erro.hidden = true;
+  const textoOriginal = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Buscando...';
+  try {
+    const r = await api('/api/buscar-imagem', {
+      method: 'POST',
+      body: JSON.stringify({ url: link }),
+    });
+    form.imagem.value = r.imagem;
+    atualizarPreviewImagemProduto();
+  } catch (e) {
+    erro.textContent = e.message;
+    erro.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = textoOriginal;
+  }
+});
+
+$('#buscar-fotos-lote').addEventListener('click', async (ev) => {
+  const btn = ev.currentTarget;
+  const textoOriginal = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Buscando fotos...';
+  try {
+    const r = await api('/api/produtos/buscar-imagens', { method: 'POST' });
+    await carregar();
+    btn.textContent = r.atualizados
+      ? `${r.atualizados} foto${r.atualizados > 1 ? 's' : ''} salva${r.atualizados > 1 ? 's' : ''}!`
+      : 'Nenhuma foto nova';
+    setTimeout(() => {
+      btn.textContent = textoOriginal;
+      btn.disabled = false;
+    }, 2200);
+  } catch (e) {
+    alert(e.message);
+    btn.textContent = textoOriginal;
+    btn.disabled = false;
+  }
+});
 
 /**
  * Atalho para conferir o link sem sair do formulário — útil na revisão

@@ -1184,6 +1184,49 @@ function lerCorpo(req) {
   });
 }
 
+/**
+ * Tenta extrair a URL da foto principal (`og:image` / `twitter:image`) a partir
+ * de um link de produto (ex.: link curto `meli.la` do Mercado Livre).
+ * Usa timeout curto para nunca travar o salvamento no painel se a loja oscilar.
+ */
+async function buscarImagemDoLink(url) {
+  const limpa = String(url || '').trim();
+  if (!/^https?:\/\/\S+/i.test(limpa)) return '';
+
+  const controle = new AbortController();
+  const tempo = setTimeout(() => controle.abort(), 6000);
+  try {
+    const res = await fetch(limpa, {
+      redirect: 'follow',
+      signal: controle.signal,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        Accept: 'text/html,application/xhtml+xml',
+      },
+    });
+    if (!res.ok) return '';
+    const html = await res.text();
+    const padroes = [
+      /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
+      /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
+      /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
+      /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i,
+    ];
+    for (const re of padroes) {
+      const m = html.match(re);
+      if (m && m[1]) {
+        const encontrada = m[1].replace(/&amp;/g, '&').trim();
+        if (/^https?:\/\//i.test(encontrada)) return encontrada;
+      }
+    }
+    return '';
+  } catch {
+    return '';
+  } finally {
+    clearTimeout(tempo);
+  }
+}
+
 const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORTA}`);
   const rota = url.pathname;
@@ -1379,6 +1422,40 @@ const servidor = http.createServer(async (req, res) => {
       return responderJson(res, { ok: true });
     }
 
+    if (rota === '/api/buscar-imagem' && req.method === 'POST') {
+      const corpo = await lerCorpo(req);
+      const url = String(corpo.url || '').trim();
+      if (!/^https?:\/\/\S+/i.test(url)) {
+        return responderJson(res, { erro: 'informe um link válido (http/https)' }, 400);
+      }
+      const imagem = await buscarImagemDoLink(url);
+      if (!imagem) {
+        return responderJson(res, { erro: 'não consegui encontrar a foto nesse link' }, 404);
+      }
+      return responderJson(res, { imagem });
+    }
+
+    if (rota === '/api/produtos/buscar-imagens' && req.method === 'POST') {
+      const catalogo = lerJson(ARQ_PRODUTOS, {});
+      let atualizados = 0;
+      let tentados = 0;
+
+      for (const produto of Object.values(catalogo)) {
+        if (produto.ignorar || (produto.imagem || '').trim()) continue;
+        const link = (produto.linkMercadoLivre || produto.linkAmazon || '').trim();
+        if (!link) continue;
+        tentados += 1;
+        const img = await buscarImagemDoLink(link);
+        if (img) {
+          produto.imagem = img;
+          atualizados += 1;
+        }
+      }
+
+      if (atualizados > 0) gravarJson(ARQ_PRODUTOS, catalogo);
+      return responderJson(res, { ok: true, tentados, atualizados });
+    }
+
     if (rota === '/api/produtos' && req.method === 'POST') {
       const corpo = await lerCorpo(req);
       const nome = String(corpo.nome || '').trim();
@@ -1386,18 +1463,25 @@ const servidor = http.createServer(async (req, res) => {
 
       const catalogo = lerJson(ARQ_PRODUTOS, {});
       const chave = slugificar(nome);
+      const linkMercadoLivre = String(corpo.linkMercadoLivre || '').trim();
+      const linkAmazon = String(corpo.linkAmazon || '').trim();
+      let imagem = String(corpo.imagem || '').trim();
+      if (!imagem && !corpo.ignorar && linkMercadoLivre) {
+        imagem = await buscarImagemDoLink(linkMercadoLivre);
+      }
+
       catalogo[chave] = {
         nome,
         tags: String(corpo.tags || '').trim(),
-        linkAmazon: String(corpo.linkAmazon || '').trim(),
-        linkMercadoLivre: String(corpo.linkMercadoLivre || '').trim(),
+        linkAmazon,
+        linkMercadoLivre,
         linkShopee: String(corpo.linkShopee || '').trim(),
         observacao: String(corpo.observacao || '').trim(),
         ignorar: Boolean(corpo.ignorar),
         destaque: Boolean(corpo.destaque),
         indicado: Boolean(corpo.indicado),
         chamada: String(corpo.chamada || '').trim(),
-        imagem: String(corpo.imagem || '').trim(),
+        imagem,
         apelidos: Array.isArray(corpo.apelidos)
           ? corpo.apelidos.map((a) => String(a).trim()).filter(Boolean)
           : (catalogo[chave]?.apelidos ?? []),
