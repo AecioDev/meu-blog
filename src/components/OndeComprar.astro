@@ -33,6 +33,7 @@ type Produto = {
   linkAmazon?: string;
   linkMercadoLivre?: string;
   linkShopee?: string;
+  indicado?: boolean;
   ignorar?: boolean;
 };
 
@@ -48,7 +49,9 @@ const itens = materiais
       href: (produto[loja.campo] ?? '').trim(),
     })).filter((loja) => loja.href);
 
-    return lojas.length ? { nome: produto.nome, lojas } : null;
+    return lojas.length
+      ? { slug, nome: produto.nome, indicado: Boolean(produto.indicado), lojas }
+      : null;
   })
   .filter((item) => item !== null);
 ---
@@ -73,7 +76,16 @@ const itens = materiais
         {itens.map((item) => (
           <li class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-borda pb-4 last:border-b-0 last:pb-0">
             <span class="min-w-[9rem] flex-1 font-bold text-tinta">
-              {item.nome}
+              {item.indicado ? (
+                <a
+                  href={`/indicados/#${item.slug}`}
+                  class="underline decoration-borda underline-offset-2 transition-colors hover:text-obra-600 hover:decoration-obra-400"
+                >
+                  {item.nome}
+                </a>
+              ) : (
+                item.nome
+              )}
             </span>
             <span class="flex flex-wrap gap-2">
               {item.lojas.map((loja) => (
@@ -94,7 +106,13 @@ const itens = materiais
       <p class="mt-4 border-t-2 border-dashed border-borda pt-3 text-xs text-tinta-fraca">
         Estes são links de afiliado: se você comprar por eles, o blog ganha uma
         pequena comissão — <strong>sem custo nenhum a mais pra você</strong>. A
-        gente só indica o que usaria em casa.
+        gente só indica o que usaria em casa.{' '}
+        <a
+          href="/indicados/"
+          class="font-bold text-tinta-suave underline decoration-borda underline-offset-2 transition-colors hover:text-obra-600"
+        >
+          Ver todas as ferramentas que eu uso →
+        </a>
       </p>
     </aside>
   )

@@ -8,6 +8,11 @@ coverImage: './capa.jpg'
 coverImageAlt: 'Ilustração de uma caixa de ferramentas laranja fechada sobre fundo verde'
 author: 'Equipe Crescendo na Obra'
 featured: true
+materiais:
+  - kit-de-chaves-de-fenda-isoladas
+  - alicate-universal
+  - chave-inglesa-ajustavel
+  - trena-ou-fita-metrica
 ---
 
 > **Texto de exemplo.** Conteúdo placeholder só pra visualizar o layout.

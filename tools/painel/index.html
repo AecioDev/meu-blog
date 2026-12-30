@@ -154,8 +154,8 @@
         </label>
 
         <label>
-          Tags / categoria (opcional)
-          <input type="text" name="tags" placeholder="hidráulica, ferramentas" autocomplete="off" />
+          Tags / categorias (opcional — ex: Ferramentas, Elétrica, Hidráulica, Pintura, Marcenaria)
+          <input type="text" name="tags" placeholder="Ferramentas, Elétrica" autocomplete="off" />
         </label>
 
         <p class="ajuda">
@@ -230,6 +230,28 @@
         <label>
           Chamada curta (opcional — usada em Achados e /indicados)
           <input type="text" name="chamada" placeholder="ex: o que resolve 90% dos entupimentos" autocomplete="off" />
+        </label>
+
+        <label>
+          Link do vídeo onde aparece (opcional — Reel / YouTube)
+          <span class="campo-link">
+            <input type="url" name="linkVideo" placeholder="https://instagram.com/reel/... ou https://youtube.com/..." />
+            <button
+              type="button"
+              class="abrir-link"
+              data-abrir="linkVideo"
+              title="Abrir o vídeo em outra aba"
+              aria-label="Abrir o vídeo em outra aba"
+              disabled
+            >↗</button>
+          </span>
+        </label>
+
+        <label>
+          Post relacionado no blog (opcional — cria o link "Ver tutorial" em /indicados)
+          <select name="postRelacionado">
+            <option value="">— automático (se citado no post) —</option>
+          </select>
         </label>
 
         <label>

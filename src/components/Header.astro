@@ -1,5 +1,17 @@
 ---
-import { SITE_TITLE, SITE_TAGLINE, MENU_PRINCIPAL } from '../consts';
+import { SITE_TITLE, SITE_TAGLINE, CATEGORIAS_PUBLICAS, type ItemMenu } from '../consts';
+import { getCategorias } from '../utils/posts';
+
+const categoriasComPost = new Set((await getCategorias()).map((c) => c.slug));
+const menuPrincipal: ItemMenu[] = [
+  { titulo: 'Início', href: '/' },
+  ...CATEGORIAS_PUBLICAS.filter((c) => categoriasComPost.has(c.slug)).map((categoria) => ({
+    titulo: categoria.nome,
+    href: `/categoria/${categoria.slug}/`,
+  })),
+  { titulo: 'Sobre', href: '/sobre/' },
+  { titulo: 'Contato', href: '/contato/' },
+];
 
 const caminhoAtual = Astro.url.pathname;
 const estaAtivo = (href: string) =>
@@ -39,7 +51,7 @@ const estaAtivo = (href: string) =>
     <nav aria-label="Menu principal" class="hidden lg:block">
       <ul class="flex items-center gap-1">
         {
-          MENU_PRINCIPAL.map((item) => (
+          menuPrincipal.map((item) => (
             <li>
               <a
                 href={item.href}
@@ -80,7 +92,7 @@ const estaAtivo = (href: string) =>
       >
         <ul class="flex flex-col">
           {
-            MENU_PRINCIPAL.map((item) => (
+            menuPrincipal.map((item) => (
               <li>
                 <a
                   href={item.href}

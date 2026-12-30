@@ -27,6 +27,24 @@
     "barra": "bg-obra-500"
   },
   {
+    "nome": "Marcenaria",
+    "slug": "marcenaria",
+    "publica": true,
+    "emoji": "🪵",
+    "icone": "material-symbols:carpenter-outline",
+    "chip": "bg-tijolo-700 text-white",
+    "barra": "bg-tijolo-500"
+  },
+  {
+    "nome": "Ferramentas",
+    "slug": "ferramentas",
+    "publica": true,
+    "emoji": "🔧",
+    "icone": "material-symbols:construction",
+    "chip": "bg-tinta text-white",
+    "barra": "bg-tinta"
+  },
+  {
     "nome": "Dicas Gerais",
     "slug": "dicas-gerais",
     "publica": true,

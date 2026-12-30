@@ -1482,6 +1482,8 @@ const servidor = http.createServer(async (req, res) => {
         indicado: Boolean(corpo.indicado),
         chamada: String(corpo.chamada || '').trim(),
         imagem,
+        linkVideo: String(corpo.linkVideo || '').trim(),
+        postRelacionado: String(corpo.postRelacionado || '').trim(),
         apelidos: Array.isArray(corpo.apelidos)
           ? corpo.apelidos.map((a) => String(a).trim()).filter(Boolean)
           : (catalogo[chave]?.apelidos ?? []),
@@ -1600,6 +1602,8 @@ const servidor = http.createServer(async (req, res) => {
         indicado: Boolean(corpo.indicado),
         chamada: String(corpo.chamada || '').trim(),
         imagem: String(corpo.imagem || '').trim(),
+        linkVideo: String(corpo.linkVideo || '').trim(),
+        postRelacionado: String(corpo.postRelacionado || '').trim(),
         atualizadoEm: new Date().toISOString().slice(0, 10),
       };
       gravarJson(ARQ_PRODUTOS, catalogo);

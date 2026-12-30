@@ -593,6 +593,8 @@ async function alternarFlagProduto(chave, produto, campo, botao) {
         indicado: campo === 'indicado' ? !produto.indicado : Boolean(produto.indicado),
         chamada: produto.chamada || '',
         imagem: produto.imagem || '',
+        linkVideo: produto.linkVideo || '',
+        postRelacionado: produto.postRelacionado || '',
       }),
     });
     await carregar();
@@ -1171,6 +1173,8 @@ function abrirFormularioProduto(produto = {}, chave = null) {
   form.indicado.checked = Boolean(produto.indicado);
   form.chamada.value = produto.chamada || '';
   form.imagem.value = produto.imagem || '';
+  form.linkVideo.value = produto.linkVideo || '';
+  preencherSelectPostsRelacionados(produto.postRelacionado || '');
   atualizarPreviewImagemProduto();
   form.dataset.chave = chave || '';
   // os valores mudaram sem evento de digitação: reavalia os atalhos
@@ -1248,6 +1252,26 @@ $('#abrir-nova-pauta').addEventListener('click', () => {
 });
 
 $('#abrir-novo-produto').addEventListener('click', () => abrirFormularioProduto());
+
+function preencherSelectPostsRelacionados(selecionado) {
+  const select = $('#form-produto [name="postRelacionado"]');
+  if (!select) return;
+  select.textContent = '';
+  const padrao = el('option', null, '— automático (se citado no post) —');
+  padrao.value = '';
+  select.append(padrao);
+
+  const publicados = (estado?.cards || [])
+    .filter((c) => c.origem === 'publicado')
+    .sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'));
+
+  for (const post of publicados) {
+    const opt = el('option', null, post.titulo);
+    opt.value = post.slug;
+    select.append(opt);
+  }
+  select.value = selecionado || '';
+}
 
 function atualizarPreviewImagemProduto() {
   const form = $('#form-produto');
@@ -1403,6 +1427,8 @@ $('#form-produto').addEventListener('submit', async (evento) => {
       indicado: form.indicado.checked,
       chamada: form.chamada.value,
       imagem: form.imagem.value,
+      linkVideo: form.linkVideo.value,
+      postRelacionado: form.postRelacionado.value,
     };
     // editando um produto já cadastrado: atualiza no lugar, sem trocar a
     // chave (renomear não pode virar um cadastro duplicado no catálogo)
