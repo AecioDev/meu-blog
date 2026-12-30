@@ -27,7 +27,7 @@ import {
   estiloCategoria,
 } from '../utils/posts';
 import { ICONE_NOVO, ICONE_ESTRELA, ICONE_GRADE } from '../utils/icones';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { SITE_TITLE, SITE_DESCRIPTION, NEWSLETTER_ATIVA } from '../consts';
 
 const todos = await getPosts();
 const categorias = await getCategorias();
@@ -230,7 +230,11 @@ const recentes = todos.filter((p) => !jaNaTela.has(p.id)).slice(0, 6);
   <AdSlot slotId="home-mobile-2" formato="quadrado" class="mt-12 lg:hidden" />
 
   <!-- 7. Celular: newsletter (no desktop ela vive na barra lateral) -->
-  <div class="mt-12 lg:hidden">
-    <NewsletterBox />
-  </div>
+  {
+    NEWSLETTER_ATIVA && (
+      <div class="mt-12 lg:hidden">
+        <NewsletterBox />
+      </div>
+    )
+  }
 </BaseLayout>

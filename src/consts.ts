@@ -9,9 +9,19 @@ export const SITE_TITLE = 'Crescendo na Obra';
 export const SITE_TAGLINE = 'Sua casa, do seu jeito — sem medo de errar';
 export const SITE_DESCRIPTION =
   'Tutoriais simples, dicas e notícias sobre cuidar da sua casa: trocar torneira, pintar parede, consertar chuveiro e economizar sem chamar ninguém.';
-export const SITE_AUTHOR_PADRAO = 'Equipe Crescendo na Obra';
+export const SITE_AUTHOR_PADRAO = 'Aécio Miranda';
+export const AUTOR_NOME = 'Aécio Miranda';
+export const AUTOR_FOTO = '/images/autor.jpeg';
+export const AUTOR_INSTAGRAM_HANDLE = '@aecioemiranda';
+export const AUTOR_INSTAGRAM_URL = 'https://instagram.com/aecioemiranda';
 export const SITE_LANG = 'pt-BR';
 export const SITE_LOCALE = 'pt_BR';
+
+/**
+ * Desligue enquanto o provedor de e-mail (Buttondown/Kit/Mailchimp) não
+ * estiver conectado — evita exibir formulário que não envia nada no site.
+ */
+export const NEWSLETTER_ATIVA = false;
 
 /** Imagem usada no Open Graph quando a página não tem capa própria. */
 export const OG_IMAGE_PADRAO = '/images/og-padrao.jpg';

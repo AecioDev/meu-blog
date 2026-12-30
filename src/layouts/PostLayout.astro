@@ -15,7 +15,7 @@ import {
   urlDoPost,
   tempoDeLeitura,
 } from '../utils/posts';
-import { SITE_TITLE } from '../consts';
+import { NEWSLETTER_ATIVA, SITE_TITLE } from '../consts';
 
 interface Props {
   post: Post;
@@ -153,9 +153,13 @@ const jsonLd = {
 
     <AdSlot slotId="pos-conteudo" formato="banner" class="mt-10" />
 
-    <div class="mt-10">
-      <NewsletterBox />
-    </div>
+    {
+      NEWSLETTER_ATIVA && (
+        <div class="mt-10">
+          <NewsletterBox />
+        </div>
+      )
+    }
   </article>
 
   <RelatedPosts post={post} />

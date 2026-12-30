@@ -3,7 +3,14 @@ import { Icon } from 'astro-icon/components';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import NewsletterBox from '../components/NewsletterBox.astro';
-import { SITE_TITLE } from '../consts';
+import {
+  AUTOR_FOTO,
+  AUTOR_INSTAGRAM_HANDLE,
+  AUTOR_INSTAGRAM_URL,
+  AUTOR_NOME,
+  NEWSLETTER_ATIVA,
+  SITE_TITLE,
+} from '../consts';
 import {
   ICONE_BALAO,
   ICONE_ETIQUETA,
@@ -47,17 +54,11 @@ const valores = [
 
   <article class="mt-5">
     <h1 class="font-titulo text-3xl font-bold sm:text-4xl">
-      Oi! A gente é o {SITE_TITLE}
+      Oi! Eu sou o {AUTOR_NOME}, do {SITE_TITLE}
     </h1>
 
     <div class="conteudo-post mt-6">
       <p class="text-lg">
-        <strong>Texto placeholder</strong> — troque por sua história de verdade
-        antes de publicar. A estrutura abaixo já está pronta pra receber o
-        conteúdo final.
-      </p>
-
-      <p>
         Um dia você tá morando com seus pais e alguém resolve tudo. No outro,
         você assina um contrato de aluguel e descobre que a torneira da pia
         agora é <em>responsabilidade sua</em>. Ninguém ensina isso na escola.
@@ -65,9 +66,9 @@ const valores = [
 
       <p>
         O {SITE_TITLE} nasceu justamente aí: pra ser aquele amigo que entende de
-        casa e te explica sem fazer cara feia. A gente escreve pensando em quem
-        nunca segurou uma chave de grifo na vida — e tudo bem, todo mundo
-        começou assim.
+        casa e te explica sem fazer cara feia. Tudo por aqui é escrito pensando
+        em quem nunca segurou uma chave de grifo na vida — e tudo bem, todo
+        mundo começou assim.
       </p>
 
       <h2>O que você vai encontrar por aqui</h2>
@@ -113,12 +114,39 @@ const valores = [
     </div>
 
     <div class="conteudo-post mt-10">
-      <h2>Quem escreve</h2>
-      <p>
-        Placeholder: apresente aqui o time, sua formação ou de onde vem a
-        experiência prática. Um parágrafo curto e humano funciona melhor que um
-        currículo.
-      </p>
+      <h2>Quem faz o {SITE_TITLE}</h2>
+      <div class="not-prose mt-4 flex flex-col items-start gap-4 rounded-2xl border-2 border-borda bg-papel p-5 sm:flex-row sm:items-center">
+        <img
+          src={AUTOR_FOTO}
+          alt={AUTOR_NOME}
+          width="80"
+          height="80"
+          loading="lazy"
+          decoding="async"
+          class="h-20 w-20 shrink-0 rounded-full border-2 border-borda object-cover"
+        />
+        <p class="m-0 text-base leading-relaxed text-tinta-suave">
+          O blog e os vídeos são feitos por <strong class="text-tinta">{AUTOR_NOME}</strong> (
+          <a
+            href={AUTOR_INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-bold text-tijolo-700 underline underline-offset-3 hover:text-obra-600"
+          >
+            {AUTOR_INSTAGRAM_HANDLE}
+          </a>
+          ). Os tutoriais nascem de reparos reais, testes na bancada e dúvidas
+          práticas do dia a dia — e as ferramentas que aparecem nos conteúdos
+          ficam reunidas na página de{' '}
+          <a
+            href="/indicados/"
+            class="font-bold text-tijolo-700 underline underline-offset-3 hover:text-obra-600"
+          >
+            produtos indicados
+          </a>
+          .
+        </p>
+      </div>
 
       <blockquote>
         <p>
@@ -130,8 +158,12 @@ const valores = [
       </blockquote>
     </div>
 
-    <div class="mt-10">
-      <NewsletterBox />
-    </div>
+    {
+      NEWSLETTER_ATIVA && (
+        <div class="mt-10">
+          <NewsletterBox />
+        </div>
+      )
+    }
   </article>
 </BaseLayout>

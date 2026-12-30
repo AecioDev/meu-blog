@@ -18,14 +18,21 @@
  */
 import { Icon } from 'astro-icon/components';
 import BaseHead from '../components/BaseHead.astro';
-import { SITE_LANG, SITE_TITLE } from '../consts';
+import {
+  AUTOR_FOTO,
+  AUTOR_INSTAGRAM_HANDLE,
+  AUTOR_INSTAGRAM_URL,
+  AUTOR_NOME,
+  SITE_LANG,
+  SITE_TITLE,
+} from '../consts';
 import catalogo from '../../tools/painel/produtos-afiliados.json';
 import { ICONE_CAIXA, ICONE_LUPA } from '../utils/icones';
 
 const LOJAS = [
-  { campo: 'linkMercadoLivre', nome: 'Mercado Livre', estilo: 'ml' },
-  { campo: 'linkAmazon', nome: 'Amazon', estilo: 'amazon' },
-  { campo: 'linkShopee', nome: 'Shopee', estilo: 'shopee' },
+  { campo: 'linkMercadoLivre', nome: 'Mercado Livre', nomeCurto: 'ML', estilo: 'ml' },
+  { campo: 'linkAmazon', nome: 'Amazon', nomeCurto: 'Amazon', estilo: 'amazon' },
+  { campo: 'linkShopee', nome: 'Shopee', nomeCurto: 'Shopee', estilo: 'shopee' },
 ] as const;
 
 type Produto = {
@@ -62,6 +69,7 @@ const todosValidos = Object.entries(registro)
   .map(([slug, produto]) => {
     const lojas = LOJAS.map((loja) => ({
       nome: loja.nome,
+      nomeCurto: loja.nomeCurto,
       estilo: loja.estilo,
       href: (produto[loja.campo] ?? '').trim(),
     })).filter((loja) => loja.href);
@@ -129,8 +137,8 @@ const tagsFiltro = [...mapaTags.values()]
 <html lang={SITE_LANG}>
   <head>
     <BaseHead
-      title={`Produtos Indicados | ${SITE_TITLE}`}
-      description="Ferramentas, materiais e achados que a gente mostra nos vídeos e indica de verdade — links diretos no Mercado Livre e na Amazon."
+      title="Produtos Indicados"
+      description="Ferramentas e achados que o Aécio Miranda usa de verdade na bancada e mostra nos vídeos e tutoriais — links diretos no Mercado Livre e na Amazon."
     />
   </head>
   <body class="flex min-h-dvh flex-col bg-creme text-tinta antialiased">
@@ -140,61 +148,63 @@ const tagsFiltro = [...mapaTags.values()]
       <!-- Cabeçalho minimalista estilo perfil -->
       <header class="flex flex-col items-center text-center">
         <a
-          href="/"
-          class="flex h-12 w-12 items-center justify-center rounded-xl bg-tinta shadow-2xs transition-opacity hover:opacity-90"
-          aria-label={`${SITE_TITLE} — ir para o blog`}
+          href="/sobre/"
+          class="relative block h-16 w-16 overflow-hidden rounded-full border-2 border-papel bg-creme-forte shadow-xs ring-1 ring-borda transition-transform hover:scale-105"
+          aria-label={`Sobre ${AUTOR_NOME} — ${SITE_TITLE}`}
         >
-          <svg width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <path
-              d="M16 44 A16 28 0 0 1 48 44"
-              class="stroke-tinta-fraca"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-            <line
-              x1="10"
-              y1="44"
-              x2="54"
-              y2="44"
-              class="stroke-tinta-fraca"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-            <line
-              x1="32"
-              y1="44"
-              x2="32"
-              y2="18"
-              class="stroke-tinta-fraca"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-            <rect x="20" y="30" width="6" height="14" rx="1.5" class="fill-papel" />
-            <rect x="29" y="24" width="6" height="20" rx="1.5" class="fill-papel" />
-            <rect x="38" y="14" width="6" height="30" rx="1.5" class="fill-obra-300" />
-          </svg>
+          <img
+            src={AUTOR_FOTO}
+            alt={AUTOR_NOME}
+            width="64"
+            height="64"
+            loading="eager"
+            decoding="async"
+            class="h-full w-full object-cover"
+          />
         </a>
 
-        <p class="mt-3 text-xs font-semibold tracking-wider text-tinta-fraca uppercase">
-          {SITE_TITLE}
-        </p>
-        <h1 class="mt-1 font-titulo text-xl font-bold tracking-tight text-tinta sm:text-2xl">
-          Produtos indicados
+        <h1 class="mt-3 font-titulo text-xl font-bold tracking-tight text-tinta sm:text-2xl">
+          Ferramentas que eu uso
         </h1>
         <p class="mt-1 max-w-sm text-sm leading-relaxed text-tinta-suave">
-          Ferramentas e achados mostrados nos vídeos e tutoriais, com link direto nas lojas.
+          Só entra o que eu uso de verdade na bancada e mostro nos vídeos e tutoriais.
+        </p>
+        <p class="mt-1.5 text-xs text-tinta-fraca">
+          Curadoria de <strong class="font-semibold text-tinta-suave">{AUTOR_NOME}</strong>{' '}
+          (
+          <a
+            href={AUTOR_INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-tinta-suave underline decoration-borda underline-offset-2 transition-colors hover:text-tinta"
+          >
+            {AUTOR_INSTAGRAM_HANDLE}
+          </a>
+          )
         </p>
 
-        <!-- Barra segmentada de atalhos do site -->
+        <p class="mt-4 text-[11px] font-semibold tracking-wider text-tinta-fraca uppercase">
+          {SITE_TITLE}
+        </p>
+
+        <!-- Barra segmentada de atalhos do site e redes -->
         <nav
           aria-label="Links do Crescendo na Obra"
-          class="mt-4 inline-flex items-center gap-0.5 rounded-lg bg-creme-forte p-1"
+          class="mt-1.5 inline-flex flex-wrap items-center justify-center gap-0.5 rounded-lg bg-creme-forte p-1"
         >
           <a
             href="/"
             class="rounded-md bg-papel px-3 py-1.5 text-xs font-semibold text-tinta shadow-2xs transition-colors hover:text-obra-600"
           >
             Blog ↗
+          </a>
+          <a
+            href={AUTOR_INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-md px-3 py-1.5 text-xs font-semibold text-tinta-suave transition-colors hover:text-tinta"
+          >
+            Instagram ↗
           </a>
           <a
             href="/sobre/"
@@ -209,6 +219,12 @@ const tagsFiltro = [...mapaTags.values()]
             Contato
           </a>
         </nav>
+
+        <!-- Transparência de afiliado no topo -->
+        <p class="mt-4 w-full rounded-lg border border-borda/80 bg-papel px-3.5 py-2 text-[11.5px] leading-snug text-tinta-fraca">
+          <strong class="block font-semibold text-tinta-suave">Links de afiliado</strong>
+          Comprando por aqui você apoia o projeto sem pagar nada a mais.
+        </p>
       </header>
 
       {
@@ -352,7 +368,11 @@ const tagsFiltro = [...mapaTags.values()]
                                     : 'bg-tijolo-500',
                               ]}
                             />
-                            <span>{loja.nome}</span>
+                            <span>
+                              Ver preço ·{' '}
+                              <span class="sm:hidden">{loja.nomeCurto}</span>
+                              <span class="hidden sm:inline">{loja.nome}</span>
+                            </span>
                             <span aria-hidden="true" class="opacity-60">
                               ↗
                             </span>

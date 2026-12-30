@@ -16,6 +16,7 @@
  * ────────────────────────────────────────────────────────────────
  */
 
+import { NEWSLETTER_ATIVA } from '../consts';
 import { idUnico } from '../utils/posts';
 
 interface Props {
@@ -31,6 +32,7 @@ const idAviso = idUnico('aviso-newsletter');
 const idEmail = idUnico('email-newsletter');
 ---
 
+{NEWSLETTER_ATIVA && (
 <section
   aria-labelledby={idTitulo}
   class:list={[
@@ -107,6 +109,7 @@ const idEmail = idUnico('email-newsletter');
     Anotado! Assim que a lista estiver no ar, você é o primeiro a saber.
   </p>
 </section>
+)}
 
 <script>
   // Sem backend por enquanto: só evita o reload e dá um retorno visual.
