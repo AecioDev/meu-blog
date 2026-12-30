@@ -322,47 +322,110 @@ const tagsFiltro = [...mapaTags.values()]
                   class="scroll-mt-6"
                 >
                   <div class="rounded-xl border border-borda bg-papel p-3.5 shadow-2xs transition-colors hover:border-tinta/20">
-                    <div class="flex flex-col gap-3 min-[460px]:flex-row min-[460px]:items-center">
-                      <div class="flex min-w-0 flex-1 items-start gap-3.5">
-                        <div class="flex h-20 w-20 shrink-0 items-center justify-center self-center overflow-hidden rounded-lg border border-borda bg-papel p-1.5">
-                          {item.imagem ? (
-                            <img
-                              src={item.imagem}
-                              alt={item.nome}
-                              loading="lazy"
-                              decoding="async"
-                              referrerpolicy="no-referrer"
-                              class="h-full w-full object-contain"
-                            />
-                          ) : (
-                            <Icon
-                              name={ICONE_CAIXA}
-                              class="h-7 w-7 text-borda"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
+                    <div class="flex items-start gap-3.5">
+                      <div class="flex h-20 w-20 shrink-0 items-center justify-center self-center overflow-hidden rounded-lg border border-borda bg-papel p-1.5 sm:h-24 sm:w-24">
+                        {item.imagem ? (
+                          <img
+                            src={item.imagem}
+                            alt={item.nome}
+                            loading="lazy"
+                            decoding="async"
+                            referrerpolicy="no-referrer"
+                            class="h-full w-full object-contain"
+                          />
+                        ) : (
+                          <Icon
+                            name={ICONE_CAIXA}
+                            class="h-7 w-7 text-borda"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
 
-                        <div class="min-w-0 flex-1">
-                          <h2 class="font-titulo text-[0.95rem] font-semibold leading-snug text-tinta [text-wrap:wrap]">
-                            {item.nome}
-                          </h2>
-                          {item.tags.length > 0 && (
-                            <div class="mt-1.5 flex flex-wrap gap-1">
-                              {item.tags.slice(0, 3).map((tag) => (
-                                <span class="rounded bg-creme-forte px-1.5 py-0.5 text-[11px] font-medium text-tinta-fraca">
-                                  {formatarTag(tag)}
-                                </span>
-                              ))}
-                            </div>
-                          )}
+                      <div class="min-w-0 flex-1">
+                        <h2 class="font-titulo text-[0.95rem] font-semibold leading-snug text-tinta [text-wrap:wrap]">
+                          {item.nome}
+                        </h2>
+                        {item.chamada && (
+                          <div class="relative mt-1">
+                            <p
+                              data-chamada
+                              class="line-clamp-2 text-[0.8125rem] leading-snug text-tinta-suave"
+                            >
+                              {item.chamada}
+                            </p>
+                            <button
+                              type="button"
+                              data-toggle-chamada
+                              hidden
+                              aria-expanded="false"
+                              class="absolute right-0 bottom-0 cursor-pointer border-0 bg-linear-to-r from-transparent via-papel via-30% to-papel pl-6 text-xs leading-snug font-medium text-[#1d63b8] hover:underline"
+                            >
+                              ... ver mais
+                            </button>
+                          </div>
+                        )}
+                        {item.tags.length > 0 && (
+                          <div class="mt-2 flex flex-wrap gap-1">
+                            {item.tags.slice(0, 3).map((tag) => (
+                              <span class="rounded bg-creme-forte px-1.5 py-0.5 text-[11px] font-medium text-tinta-fraca">
+                                {formatarTag(tag)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                          <button
+                            type="button"
+                            data-toggle-painel
+                            aria-expanded="false"
+                            aria-controls={`comprar-${item.slug}`}
+                            class="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-xs font-semibold text-tinta transition-colors hover:text-obra-600"
+                          >
+                            <svg
+                              width="12"
+                              height="12"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2.2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              class="text-obra-500"
+                            >
+                              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                              <path d="M3 6h18" />
+                              <path d="M16 10a4 4 0 0 1-8 0" />
+                            </svg>
+                            <span class="underline decoration-obra-300 underline-offset-2">
+                              Onde comprar
+                            </span>
+                            <svg
+                              data-seta
+                              width="12"
+                              height="12"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2.4"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                              class="opacity-60 transition-transform"
+                            >
+                              <polyline points="6 9 12 15 18 9" />
+                            </svg>
+                          </button>
+
                           {(item.linkVideo || item.posts.length > 0) && (
                             <button
                               type="button"
-                              data-toggle-acao
+                              data-toggle-painel
                               aria-expanded="false"
                               aria-controls={`acao-${item.slug}`}
-                              class="mt-2 inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-xs font-medium text-tinta-suave transition-colors hover:text-obra-600"
+                              class="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-xs font-medium text-tinta-suave transition-colors hover:text-obra-600"
                             >
                               <svg
                                 width="11"
@@ -396,112 +459,119 @@ const tagsFiltro = [...mapaTags.values()]
                           )}
                         </div>
                       </div>
-
-                      <div class="flex shrink-0 flex-row gap-1.5 min-[460px]:w-[132px] min-[460px]:flex-col">
-                        {item.lojas.map((loja) => (
-                          <a
-                            href={loja.href}
-                            rel="sponsored nofollow noopener"
-                            target="_blank"
-                            aria-label={`Ver preço na loja ${loja.nome} — ${item.nome}`}
-                            title={`Ver preço — ${loja.nome}`}
-                            class:list={[
-                              'inline-flex min-h-9 flex-1 items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-xs font-bold transition-all min-[460px]:flex-none',
-                              loja.estilo === 'ml'
-                                ? 'border border-[#e5cd00] bg-[#FFE600] text-[#2D3277] hover:bg-[#f5dc00]'
-                                : loja.estilo === 'amazon'
-                                  ? 'border border-[#1a2430] bg-[#232F3E] text-white hover:bg-[#1a2430]'
-                                  : 'border border-[#d94326] bg-[#EE4D2D] text-white hover:bg-[#d94326]',
-                            ]}
-                          >
-                            <span>Ver preço</span>
-                            {loja.estilo === 'ml' && (
-                              <img
-                                src="/images/logo-ml.png"
-                                alt=""
-                                width="24"
-                                height="17"
-                                aria-hidden="true"
-                                class="h-[18px] w-auto shrink-0 object-contain"
-                              />
-                            )}
-                            {loja.estilo === 'amazon' && (
-                              <svg
-                                width="20"
-                                height="18"
-                                viewBox="0 0 24 22"
-                                fill="none"
-                                aria-hidden="true"
-                                class="shrink-0"
-                              >
-                                <text
-                                  x="12"
-                                  y="12.5"
-                                  text-anchor="middle"
-                                  fill="#FFFFFF"
-                                  font-family="system-ui, -apple-system, sans-serif"
-                                  font-size="13"
-                                  font-weight="800"
-                                >
-                                  a
-                                </text>
-                                <path
-                                  d="M4.5 15.8c4.4 3.1 10.6 3.1 15 0"
-                                  stroke="#FF9900"
-                                  stroke-width="2"
-                                  stroke-linecap="round"
-                                />
-                                <path
-                                  d="M17.2 14.5l2.7 1-1 2.7"
-                                  stroke="#FF9900"
-                                  stroke-width="1.8"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                />
-                              </svg>
-                            )}
-                            {loja.estilo === 'shopee' && (
-                              <svg
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                aria-hidden="true"
-                                class="shrink-0"
-                              >
-                                <path
-                                  d="M5.5 8.5h13l-1 12h-11l-1-12Z"
-                                  fill="#FFFFFF"
-                                />
-                                <path
-                                  d="M9 8.5V6.5a3 3 0 0 1 6 0v2"
-                                  stroke="#FFFFFF"
-                                  stroke-width="2"
-                                  stroke-linecap="round"
-                                />
-                                <text
-                                  x="12"
-                                  y="17.5"
-                                  text-anchor="middle"
-                                  fill="#EE4D2D"
-                                  font-family="system-ui, -apple-system, sans-serif"
-                                  font-size="10.5"
-                                  font-weight="800"
-                                >
-                                  S
-                                </text>
-                              </svg>
-                            )}
-                          </a>
-                        ))}
-                      </div>
                     </div>
                   </div>
 
+                  <!-- Sub-card: Onde comprar -->
+                  <div
+                    id={`comprar-${item.slug}`}
+                    data-subpainel
+                    hidden
+                    class="mt-1.5 flex flex-wrap gap-2 rounded-xl border border-borda bg-creme-forte/60 px-3.5 py-2.5"
+                  >
+                    {item.lojas.map((loja) => (
+                      <a
+                        href={loja.href}
+                        rel="sponsored nofollow noopener"
+                        target="_blank"
+                        aria-label={`Ver preço na loja ${loja.nome} — ${item.nome}`}
+                        title={`Ver preço — ${loja.nome}`}
+                        class:list={[
+                          'inline-flex min-h-9 min-w-[120px] flex-1 items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-xs font-bold transition-all',
+                          loja.estilo === 'ml'
+                            ? 'border border-[#e5cd00] bg-[#FFE600] text-[#2D3277] hover:bg-[#f5dc00]'
+                            : loja.estilo === 'amazon'
+                              ? 'border border-[#1a2430] bg-[#232F3E] text-white hover:bg-[#1a2430]'
+                              : 'border border-[#d94326] bg-[#EE4D2D] text-white hover:bg-[#d94326]',
+                        ]}
+                      >
+                        <span>Ver preço</span>
+                        {loja.estilo === 'ml' && (
+                          <img
+                            src="/images/logo-ml.png"
+                            alt=""
+                            width="24"
+                            height="17"
+                            aria-hidden="true"
+                            class="h-[18px] w-auto shrink-0 object-contain"
+                          />
+                        )}
+                        {loja.estilo === 'amazon' && (
+                          <svg
+                            width="20"
+                            height="18"
+                            viewBox="0 0 24 22"
+                            fill="none"
+                            aria-hidden="true"
+                            class="shrink-0"
+                          >
+                            <text
+                              x="12"
+                              y="12.5"
+                              text-anchor="middle"
+                              fill="#FFFFFF"
+                              font-family="system-ui, -apple-system, sans-serif"
+                              font-size="13"
+                              font-weight="800"
+                            >
+                              a
+                            </text>
+                            <path
+                              d="M4.5 15.8c4.4 3.1 10.6 3.1 15 0"
+                              stroke="#FF9900"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                            />
+                            <path
+                              d="M17.2 14.5l2.7 1-1 2.7"
+                              stroke="#FF9900"
+                              stroke-width="1.8"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        )}
+                        {loja.estilo === 'shopee' && (
+                          <svg
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true"
+                            class="shrink-0"
+                          >
+                            <path
+                              d="M5.5 8.5h13l-1 12h-11l-1-12Z"
+                              fill="#FFFFFF"
+                            />
+                            <path
+                              d="M9 8.5V6.5a3 3 0 0 1 6 0v2"
+                              stroke="#FFFFFF"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                            />
+                            <text
+                              x="12"
+                              y="17.5"
+                              text-anchor="middle"
+                              fill="#EE4D2D"
+                              font-family="system-ui, -apple-system, sans-serif"
+                              font-size="10.5"
+                              font-weight="800"
+                            >
+                              S
+                            </text>
+                          </svg>
+                        )}
+                      </a>
+                    ))}
+                  </div>
+
+                  <!-- Sub-card: Ver em ação -->
                   {(item.linkVideo || item.posts.length > 0) && (
                     <div
                       id={`acao-${item.slug}`}
-                      data-painel-acao
+                      data-subpainel
                       hidden
                       class="mt-1.5 flex flex-col gap-1.5 rounded-xl border border-borda bg-creme-forte/60 px-4 py-2.5 text-xs"
                     >
@@ -588,16 +658,64 @@ const tagsFiltro = [...mapaTags.values()]
       const contador = document.getElementById('contador-indicados');
       const vazio = document.getElementById('vazio-indicados');
 
-      document.querySelectorAll<HTMLButtonElement>('[data-toggle-acao]').forEach((btn) => {
+      // Mostra "ver mais" só nos subtítulos que realmente passam de 2 linhas
+      function avaliarChamadas() {
+        document.querySelectorAll<HTMLElement>('[data-chamada]').forEach((p) => {
+          const btn = p.nextElementSibling as HTMLButtonElement | null;
+          if (!btn || !btn.hasAttribute('data-toggle-chamada')) return;
+          if (btn.getAttribute('aria-expanded') === 'true') return;
+          btn.hidden = p.scrollHeight <= p.clientHeight + 1;
+        });
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-toggle-chamada]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.previousElementSibling as HTMLElement | null;
+          if (!p) return;
+          const expandir = btn.getAttribute('aria-expanded') !== 'true';
+          p.classList.toggle('line-clamp-2', !expandir);
+          btn.setAttribute('aria-expanded', String(expandir));
+          if (expandir) {
+            btn.className =
+              'mt-0.5 inline-block cursor-pointer border-0 bg-transparent p-0 text-xs leading-snug font-medium text-[#1d63b8] hover:underline';
+            btn.textContent = 'ver menos';
+          } else {
+            btn.className =
+              'absolute right-0 bottom-0 cursor-pointer border-0 bg-linear-to-r from-transparent via-papel via-30% to-papel pl-6 text-xs leading-snug font-medium text-[#1d63b8] hover:underline';
+            btn.textContent = '... ver mais';
+          }
+        });
+      });
+
+      avaliarChamadas();
+      window.addEventListener('resize', avaliarChamadas);
+
+      document.querySelectorAll<HTMLButtonElement>('[data-toggle-painel]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const idAlvo = btn.getAttribute('aria-controls');
           const painel = idAlvo ? document.getElementById(idAlvo) : null;
           if (!painel) return;
+          const card = btn.closest('[data-produto-card]');
           const abrir = painel.hidden;
-          painel.hidden = !abrir;
-          btn.setAttribute('aria-expanded', String(abrir));
-          const seta = btn.querySelector<SVGElement>('[data-seta]');
-          if (seta) seta.style.transform = abrir ? 'rotate(180deg)' : '';
+
+          // Fecha outros sub-cards abertos no mesmo produto pra não empilhar dois painéis
+          if (card) {
+            card.querySelectorAll<HTMLElement>('[data-subpainel]').forEach((p) => {
+              p.hidden = true;
+            });
+            card.querySelectorAll<HTMLButtonElement>('[data-toggle-painel]').forEach((b) => {
+              b.setAttribute('aria-expanded', 'false');
+              const seta = b.querySelector<SVGElement>('[data-seta]');
+              if (seta) seta.style.transform = '';
+            });
+          }
+
+          if (abrir) {
+            painel.hidden = false;
+            btn.setAttribute('aria-expanded', 'true');
+            const seta = btn.querySelector<SVGElement>('[data-seta]');
+            if (seta) seta.style.transform = 'rotate(180deg)';
+          }
         });
       });
 
@@ -635,6 +753,7 @@ const tagsFiltro = [...mapaTags.values()]
         if (vazio) {
           vazio.hidden = visiveis > 0;
         }
+        avaliarChamadas();
       }
 
       inputBusca?.addEventListener('input', atualizarLista);

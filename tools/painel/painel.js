@@ -69,6 +69,81 @@ function preencherCategorias() {
   select.value = atual;
 }
 
+async function criarCategoriaOficial(nomeBruto) {
+  const nome = String(nomeBruto || '').trim();
+  if (!nome) return null;
+  const r = await api('/api/categorias', {
+    method: 'POST',
+    body: JSON.stringify({ nome }),
+  });
+  estado.categorias = r.categorias;
+  preencherCategorias();
+  return r.categoria;
+}
+
+let tagsSelecionadasProduto = [];
+
+function sincronizarTagsProduto() {
+  const campo = $('#form-produto [name="tags"]');
+  if (campo) campo.value = tagsSelecionadasProduto.join(', ');
+}
+
+function desenharSeletorTagsProduto() {
+  const alvo = $('#seletor-tags-produto');
+  if (!alvo) return;
+  alvo.textContent = '';
+
+  // Junta categorias oficiais + eventuais tags antigas já presentes no produto
+  const oficiais = estado?.categorias || [];
+  const extras = tagsSelecionadasProduto.filter(
+    (t) => !oficiais.some((o) => normalizarTexto(o) === normalizarTexto(t))
+  );
+  const todas = [...oficiais, ...extras];
+
+  for (const cat of todas) {
+    const norm = normalizarTexto(cat);
+    const ativa = tagsSelecionadasProduto.some((t) => normalizarTexto(t) === norm);
+    const btn = el('button', `cat-chip${ativa ? ' ativa' : ''}`, cat);
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', String(ativa));
+    btn.addEventListener('click', () => {
+      if (ativa) {
+        tagsSelecionadasProduto = tagsSelecionadasProduto.filter(
+          (t) => normalizarTexto(t) !== norm
+        );
+      } else {
+        tagsSelecionadasProduto = [...tagsSelecionadasProduto, cat];
+      }
+      sincronizarTagsProduto();
+      desenharSeletorTagsProduto();
+    });
+    alvo.append(btn);
+  }
+}
+
+function carregarTagsNoSeletorProduto(tagsStr) {
+  const oficiais = estado?.categorias || [];
+  const brutas = String(tagsStr || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  // Normaliza tags antigas para o nome oficial (ex: "ferramentas" -> "Ferramentas")
+  const unicas = [];
+  const vistas = new Set();
+  for (const t of brutas) {
+    const norm = normalizarTexto(t);
+    if (!norm || vistas.has(norm)) continue;
+    vistas.add(norm);
+    const oficial = oficiais.find((o) => normalizarTexto(o) === norm);
+    unicas.push(oficial || t);
+  }
+
+  tagsSelecionadasProduto = unicas;
+  sincronizarTagsProduto();
+  desenharSeletorTagsProduto();
+}
+
 // ---------------------------------------------------------------------------
 // quadro
 
@@ -1163,7 +1238,9 @@ function abrirFormularioProduto(produto = {}, chave = null) {
   const form = $('#form-produto');
   form.reset();
   form.nome.value = produto.nome || '';
-  form.tags.value = produto.tags || '';
+  carregarTagsNoSeletorProduto(produto.tags || '');
+  const inputNovaCatProd = $('#input-nova-cat-produto');
+  if (inputNovaCatProd) inputNovaCatProd.value = '';
   form.linkAmazon.value = produto.linkAmazon || '';
   form.linkMercadoLivre.value = produto.linkMercadoLivre || '';
   form.linkShopee.value = produto.linkShopee || '';
@@ -1228,6 +1305,10 @@ function abrirFormularioPauta(pauta) {
   form.reset();
   form.querySelector('[data-erro]').hidden = true;
   form.dataset.editando = pauta ? pauta.idPauta : '';
+  const boxNova = $('#box-nova-cat-pauta');
+  if (boxNova) boxNova.hidden = true;
+  const inputNova = $('#input-nova-cat-pauta');
+  if (inputNova) inputNova.value = '';
 
   if (pauta) {
     form.titulo.value = pauta.titulo || '';
@@ -1245,10 +1326,77 @@ function abrirFormularioPauta(pauta) {
 }
 
 $('#abrir-nova-pauta').addEventListener('click', () => {
-  const form = $('#form-pauta');
-  form.reset();
-  form.querySelector('[data-erro]').hidden = true;
-  $('#dialogo-pauta').showModal();
+  abrirFormularioPauta(null);
+});
+
+$('#toggle-nova-cat-pauta').addEventListener('click', () => {
+  const box = $('#box-nova-cat-pauta');
+  box.hidden = !box.hidden;
+  if (!box.hidden) $('#input-nova-cat-pauta').focus();
+});
+
+async function adicionarCategoriaNaPauta() {
+  const input = $('#input-nova-cat-pauta');
+  const erro = $('#form-pauta [data-erro]');
+  const nome = input.value.trim();
+  if (!nome) {
+    input.focus();
+    return;
+  }
+  erro.hidden = true;
+  try {
+    const criada = await criarCategoriaOficial(nome);
+    if (criada) {
+      $('#form-pauta select[name=categoria]').value = criada;
+      input.value = '';
+      $('#box-nova-cat-pauta').hidden = true;
+    }
+  } catch (e) {
+    erro.textContent = e.message;
+    erro.hidden = false;
+  }
+}
+
+$('#btn-add-cat-pauta').addEventListener('click', adicionarCategoriaNaPauta);
+$('#input-nova-cat-pauta').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter') {
+    ev.preventDefault();
+    adicionarCategoriaNaPauta();
+  }
+});
+
+async function adicionarCategoriaNoProduto() {
+  const input = $('#input-nova-cat-produto');
+  const erro = $('#form-produto [data-erro]');
+  const nome = input.value.trim();
+  if (!nome) {
+    input.focus();
+    return;
+  }
+  erro.hidden = true;
+  try {
+    const criada = await criarCategoriaOficial(nome);
+    if (criada) {
+      const norm = normalizarTexto(criada);
+      if (!tagsSelecionadasProduto.some((t) => normalizarTexto(t) === norm)) {
+        tagsSelecionadasProduto = [...tagsSelecionadasProduto, criada];
+      }
+      sincronizarTagsProduto();
+      desenharSeletorTagsProduto();
+      input.value = '';
+    }
+  } catch (e) {
+    erro.textContent = e.message;
+    erro.hidden = false;
+  }
+}
+
+$('#btn-add-cat-produto').addEventListener('click', adicionarCategoriaNoProduto);
+$('#input-nova-cat-produto').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter') {
+    ev.preventDefault();
+    adicionarCategoriaNoProduto();
+  }
 });
 
 $('#abrir-novo-produto').addEventListener('click', () => abrirFormularioProduto());

@@ -107,10 +107,29 @@
 
         <label>
           Categoria
-          <select name="categoria">
-            <option value="">— a definir —</option>
-          </select>
+          <span class="campo-link">
+            <select name="categoria">
+              <option value="">— a definir —</option>
+            </select>
+            <button
+              type="button"
+              id="toggle-nova-cat-pauta"
+              class="btn-sec-minimal btn-buscar-foto"
+              title="Criar uma nova categoria oficial em src/dados/categorias.json"
+            >
+              + Nova
+            </button>
+          </span>
         </label>
+        <div id="box-nova-cat-pauta" class="nova-cat-linha" hidden>
+          <input
+            type="text"
+            id="input-nova-cat-pauta"
+            placeholder="Nome da nova categoria (ex: Jardim)"
+            autocomplete="off"
+          />
+          <button type="button" id="btn-add-cat-pauta" class="btn-novo-prod">Adicionar</button>
+        </div>
 
         <label>
           Observação (opcional)
@@ -142,142 +161,180 @@
 
     <dialog id="dialogo-produto">
       <form method="dialog" id="form-produto">
-        <h2>Produto de afiliado</h2>
-        <p class="ajuda">
-          O catálogo é a fonte da verdade: os posts citam o produto pelo nome e
-          o painel resolve o link a partir daqui.
-        </p>
+        <header class="modal-prod-cab">
+          <div>
+            <h2>Produto de afiliado</h2>
+            <p class="ajuda">
+              Fonte única para os posts do blog, Achados e página /indicados.
+            </p>
+          </div>
+          <button type="button" data-fechar class="btn-fechar-x" aria-label="Fechar">×</button>
+        </header>
 
-        <label>
-          Nome do produto
-          <input type="text" name="nome" required autocomplete="off" />
-        </label>
+        <div class="modal-prod-corpo">
+          <div class="modal-prod-grid">
+            <!-- Coluna 1: Informações & Vitrine -->
+            <div class="modal-prod-col">
+              <p class="secao-rotulo">Informações</p>
 
-        <label>
-          Tags / categorias (opcional — ex: Ferramentas, Elétrica, Hidráulica, Pintura, Marcenaria)
-          <input type="text" name="tags" placeholder="Ferramentas, Elétrica" autocomplete="off" />
-        </label>
+              <label>
+                Nome do produto
+                <input type="text" name="nome" required autocomplete="off" />
+              </label>
 
-        <p class="ajuda">
-          Basta um link para o produto valer. Preencha as lojas que tiver.
-        </p>
+              <div class="campo-seletor-cat">
+                <span class="rotulo-campo">Categorias</span>
+                <input type="hidden" name="tags" />
+                <div id="seletor-tags-produto" class="seletor-categorias" role="group" aria-label="Categorias do produto"></div>
+                <div class="nova-cat-linha">
+                  <input
+                    type="text"
+                    id="input-nova-cat-produto"
+                    placeholder="Nova categoria (se não existir)..."
+                    autocomplete="off"
+                  />
+                  <button type="button" id="btn-add-cat-produto" class="btn-sec-minimal btn-buscar-foto">
+                    + Adicionar
+                  </button>
+                </div>
+              </div>
 
-        <label>
-          Link Amazon
-          <span class="campo-link">
-            <input type="url" name="linkAmazon" placeholder="https://..." />
-            <button
-              type="button"
-              class="abrir-link"
-              data-abrir="linkAmazon"
-              title="Abrir o link em outra aba"
-              aria-label="Abrir o link do Amazon em outra aba"
-              disabled
-            >↗</button>
-          </span>
-        </label>
+              <label>
+                Subtítulo / chamada curta (opcional)
+                <textarea
+                  name="chamada"
+                  rows="2"
+                  placeholder="Ex.: compacto, prático no dia a dia — aparece em Achados e /indicados"
+                ></textarea>
+              </label>
 
-        <label>
-          Link Mercado Livre
-          <span class="campo-link">
-            <input type="url" name="linkMercadoLivre" placeholder="https://..." />
-            <button
-              type="button"
-              class="abrir-link"
-              data-abrir="linkMercadoLivre"
-              title="Abrir o link em outra aba"
-              aria-label="Abrir o link do Mercado Livre em outra aba"
-              disabled
-            >↗</button>
-          </span>
-        </label>
+              <label>
+                Observação interna (opcional)
+                <textarea name="observacao" rows="2" placeholder="Anotação pessoal, modelo exato..."></textarea>
+              </label>
 
-        <label>
-          Link Shopee
-          <span class="campo-link">
-            <input type="url" name="linkShopee" placeholder="https://..." />
-            <button
-              type="button"
-              class="abrir-link"
-              data-abrir="linkShopee"
-              title="Abrir o link em outra aba"
-              aria-label="Abrir o link do Shopee em outra aba"
-              disabled
-            >↗</button>
-          </span>
-        </label>
+              <fieldset class="grupo-opcoes">
+                <legend class="secao-rotulo">Onde exibir</legend>
+                <label class="linha">
+                  <input type="checkbox" name="indicado" />
+                  <span>Mostrar em <code>/indicados</code> (link da bio)</span>
+                </label>
+                <label class="linha">
+                  <input type="checkbox" name="destaque" />
+                  <span>Destacar em <strong>Achados</strong> na lateral do blog</span>
+                </label>
+                <label class="linha">
+                  <input type="checkbox" name="ignorar" />
+                  <span>Não vale link (detergente, pano velho...)</span>
+                </label>
+              </fieldset>
+            </div>
 
-        <label>
-          Observação (opcional)
-          <textarea name="observacao" rows="2"></textarea>
-        </label>
+            <!-- Coluna 2: Links, Vídeo, Post & Foto -->
+            <div class="modal-prod-col">
+              <p class="secao-rotulo">Lojas &amp; conteúdo</p>
 
-        <label class="linha">
-          <input type="checkbox" name="ignorar" />
-          <span>Não vale link (detergente, pano velho, o que já se tem em casa)</span>
-        </label>
+              <label>
+                Link Mercado Livre
+                <span class="campo-link">
+                  <input type="url" name="linkMercadoLivre" placeholder="https://meli.la/..." />
+                  <button
+                    type="button"
+                    class="abrir-link"
+                    data-abrir="linkMercadoLivre"
+                    title="Abrir o link em outra aba"
+                    aria-label="Abrir o link do Mercado Livre em outra aba"
+                    disabled
+                  >↗</button>
+                </span>
+              </label>
 
-        <label class="linha">
-          <input type="checkbox" name="destaque" />
-          <span>Destacar em "Achados" na lateral do blog</span>
-        </label>
+              <label>
+                Link Amazon
+                <span class="campo-link">
+                  <input type="url" name="linkAmazon" placeholder="https://amzn.to/..." />
+                  <button
+                    type="button"
+                    class="abrir-link"
+                    data-abrir="linkAmazon"
+                    title="Abrir o link em outra aba"
+                    aria-label="Abrir o link da Amazon em outra aba"
+                    disabled
+                  >↗</button>
+                </span>
+              </label>
 
-        <label class="linha">
-          <input type="checkbox" name="indicado" />
-          <span>Mostrar na página /indicados (link da bio)</span>
-        </label>
+              <label>
+                Link Shopee
+                <span class="campo-link">
+                  <input type="url" name="linkShopee" placeholder="https://..." />
+                  <button
+                    type="button"
+                    class="abrir-link"
+                    data-abrir="linkShopee"
+                    title="Abrir o link em outra aba"
+                    aria-label="Abrir o link da Shopee em outra aba"
+                    disabled
+                  >↗</button>
+                </span>
+              </label>
 
-        <label>
-          Chamada curta (opcional — usada em Achados e /indicados)
-          <input type="text" name="chamada" placeholder="ex: o que resolve 90% dos entupimentos" autocomplete="off" />
-        </label>
+              <label>
+                Link do vídeo (Reel / YouTube)
+                <span class="campo-link">
+                  <input
+                    type="url"
+                    name="linkVideo"
+                    placeholder="https://instagram.com/reel/... ou youtube.com/..."
+                  />
+                  <button
+                    type="button"
+                    class="abrir-link"
+                    data-abrir="linkVideo"
+                    title="Abrir o vídeo em outra aba"
+                    aria-label="Abrir o vídeo em outra aba"
+                    disabled
+                  >↗</button>
+                </span>
+              </label>
 
-        <label>
-          Link do vídeo onde aparece (opcional — Reel / YouTube)
-          <span class="campo-link">
-            <input type="url" name="linkVideo" placeholder="https://instagram.com/reel/... ou https://youtube.com/..." />
-            <button
-              type="button"
-              class="abrir-link"
-              data-abrir="linkVideo"
-              title="Abrir o vídeo em outra aba"
-              aria-label="Abrir o vídeo em outra aba"
-              disabled
-            >↗</button>
-          </span>
-        </label>
+              <label>
+                Tutorial relacionado no blog
+                <select name="postRelacionado">
+                  <option value="">— automático (se citado no post) —</option>
+                </select>
+              </label>
 
-        <label>
-          Post relacionado no blog (opcional — cria o link "Ver tutorial" em /indicados)
-          <select name="postRelacionado">
-            <option value="">— automático (se citado no post) —</option>
-          </select>
-        </label>
-
-        <label>
-          URL da imagem do produto (opcional — usada em /indicados)
-          <span class="campo-link">
-            <input type="text" name="imagem" placeholder="https://... ou /images/..." autocomplete="off" />
-            <button
-              type="button"
-              id="buscar-foto-produto"
-              class="botao-secundario btn-buscar-foto"
-              title="Busca a foto automaticamente a partir do link do Mercado Livre"
-            >
-              Buscar do link
-            </button>
-          </span>
-        </label>
-        <div id="preview-imagem-produto" class="preview-imagem-produto" hidden>
-          <img alt="Pré-visualização do produto" referrerpolicy="no-referrer" />
+              <div class="campo-imagem-wrap">
+                <label class="campo-imagem-label">
+                  Foto do produto (URL)
+                  <span class="campo-link">
+                    <input type="text" name="imagem" placeholder="https://... ou /images/..." autocomplete="off" />
+                    <button
+                      type="button"
+                      id="buscar-foto-produto"
+                      class="btn-sec-minimal btn-buscar-foto"
+                      title="Busca a foto automaticamente a partir do link do Mercado Livre"
+                    >
+                      Buscar do link
+                    </button>
+                  </span>
+                </label>
+                <div id="preview-imagem-produto" class="preview-imagem-produto" hidden>
+                  <img alt="Pré-visualização do produto" referrerpolicy="no-referrer" />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <p class="erro" data-erro hidden></p>
-
-        <menu>
-          <button type="button" data-fechar class="botao-secundario">Cancelar</button>
-          <button type="submit" class="botao-primario">Salvar produto</button>
-        </menu>
+        <footer class="modal-prod-rodape">
+          <p class="erro" data-erro hidden></p>
+          <menu>
+            <button type="button" data-fechar class="btn-sec-minimal">Cancelar</button>
+            <button type="submit" class="btn-novo-prod">Salvar produto</button>
+          </menu>
+        </footer>
       </form>
     </dialog>
 

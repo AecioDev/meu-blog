@@ -61,5 +61,23 @@
     "icone": "material-symbols:chair-outline",
     "chip": "bg-tijolo-700 text-white",
     "barra": "bg-tijolo-500"
+  },
+  {
+    "nome": "Eletrônica",
+    "slug": "eletronica",
+    "publica": true,
+    "emoji": "🏷️",
+    "icone": "material-symbols:category-outline",
+    "chip": "bg-obra-600 text-white",
+    "barra": "bg-obra-500"
+  },
+  {
+    "nome": "Serralheiria",
+    "slug": "serralheiria",
+    "publica": true,
+    "emoji": "🏷️",
+    "icone": "material-symbols:category-outline",
+    "chip": "bg-menta-600 text-white",
+    "barra": "bg-menta-500"
   }
 ]

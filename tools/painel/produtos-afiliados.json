@@ -2,31 +2,42 @@
   "desentupidor-de-borracha-para-pia": {
     "nome": "Desentupidor de borracha para pia",
     "tags": "hidraulica, cozinha, agua",
-    "linkAmazon": "",
+    "linkAmazon": "https://link.amazon/B08iWlojX",
     "linkMercadoLivre": "https://meli.la/2CueWVF",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-09-11",
+    "atualizadoEm": "2026-12-30",
     "apelidos": [
       "Desentupidor de borracha"
     ],
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_902789-MLB91748437713_092025-P.webp"
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_902789-MLB91748437713_092025-P.webp",
+    "destaque": true,
+    "indicado": false,
+    "chamada": "",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "sonda-mola-desentupidora-flexivel": {
     "nome": "Sonda / mola desentupidora flexível",
     "tags": "hudraulica, encanamento, água,",
-    "linkAmazon": "",
-    "linkMercadoLivre": "https://meli.la/1Brtin9",
+    "linkAmazon": "https://link.amazon/B02MJXlOX",
+    "linkMercadoLivre": "https://meli.la/15hMVed",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-08-24"
+    "atualizadoEm": "2026-12-30",
+    "destaque": true,
+    "indicado": false,
+    "chamada": "",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_681599-MLB88694142364_072025-P.webp",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "telinha-protetora-de-ralo-para-pia": {
     "nome": "Telinha protetora de ralo para pia",
     "tags": "hidraulica, cozinha, pia,",
-    "linkAmazon": "",
+    "linkAmazon": "https://link.amazon/B0aNz2J0U",
     "linkMercadoLivre": "https://meli.la/2ZE8Bch",
     "linkShopee": "",
     "observacao": "",
@@ -34,33 +45,46 @@
     "destaque": true,
     "chamada": "A telinha de R$ 13 que evita entupir a pia",
     "apelidos": [],
-    "atualizadoEm": "2026-08-25",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_681076-MLA113308251714_072026-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_681076-MLA113308251714_072026-P.webp",
+    "indicado": false,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "chave-inglesa-ajustavel": {
     "nome": "Chave inglesa ajustável",
     "tags": "ferramentas",
-    "linkAmazon": "",
+    "linkAmazon": "https://link.amazon/B05f8r6H2",
     "linkMercadoLivre": "https://meli.la/2sqheqt",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-08-24",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_920506-MLB119984173524_112026-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_920506-MLB119984173524_112026-P.webp",
+    "destaque": false,
+    "indicado": false,
+    "chamada": "",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "balde-retratil-10l": {
     "nome": "Balde retrátil 10L",
     "tags": "utensilios, cozinha",
-    "linkAmazon": "",
-    "linkMercadoLivre": "https://meli.la/2BdNUR6",
+    "linkAmazon": "https://link.amazon/B0bOD57F4",
+    "linkMercadoLivre": "https://meli.la/25LT7Kf",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-08-24",
+    "atualizadoEm": "2026-12-30",
     "apelidos": [
       "Balde ou bacia"
     ],
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_735847-MLA119888249183_102026-P.webp"
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_855208-MLA114729672361_072026-P.webp",
+    "destaque": true,
+    "indicado": false,
+    "chamada": "",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "bicarbonato-de-sodio-e-vinagre-branco": {
     "nome": "Bicarbonato de sódio e vinagre branco",
@@ -75,13 +99,18 @@
   "bacia-jogo-bacias-caneladas-com-3-pecas": {
     "nome": "Bacia - Jogo Bacias Caneladas Com 3 Peças",
     "tags": "utensilios, cozinha, lavanderia",
-    "linkAmazon": "",
+    "linkAmazon": "https://link.amazon/B0dqxZ3Wu",
     "linkMercadoLivre": "https://meli.la/21ZE1iV",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-08-24",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_897991-MLB118809926785_102026-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_897991-MLB118809926785_102026-P.webp",
+    "destaque": true,
+    "indicado": false,
+    "chamada": "",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "detergente": {
     "nome": "Detergente",
@@ -96,38 +125,51 @@
   "luva-de-borracha": {
     "nome": "Luva de borracha",
     "tags": "utensilios, cozinha, limpesa",
-    "linkAmazon": "",
+    "linkAmazon": "https://link.amazon/B09KqnTkC",
     "linkMercadoLivre": "https://meli.la/2DBQonH",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-08-24",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_775426-MLB114008615863_072026-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_775426-MLB114008615863_072026-P.webp",
+    "destaque": false,
+    "indicado": false,
+    "chamada": "",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "chave-de-grifo": {
     "nome": "Chave de grifo",
     "tags": "ferramentas",
-    "linkAmazon": "",
+    "linkAmazon": "https://link.amazon/B09Gdje2g",
     "linkMercadoLivre": "https://meli.la/1Kx32PF",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-08-24",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_788378-MLB110061614808_042026-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_788378-MLB110061614808_042026-P.webp",
+    "destaque": true,
+    "indicado": false,
+    "chamada": "",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "fita-veda-rosca": {
     "nome": "Fita veda-rosca",
     "tags": "",
-    "linkAmazon": "",
-    "linkMercadoLivre": "https://meli.la/2H88vdb",
+    "linkAmazon": "https://link.amazon/B030FNHaA",
+    "linkMercadoLivre": "https://meli.la/1WVqkJk",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "destaque": true,
+    "destaque": false,
     "chamada": "Fita veda-rosca: o item de R$ 12,99 contra vazamento",
     "apelidos": [],
-    "atualizadoEm": "2026-08-25",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_950326-MLB114108287963_072026-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_950326-MLB114108287963_072026-P.webp",
+    "indicado": false,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "pano-velho": {
     "nome": "Pano velho",
@@ -140,61 +182,87 @@
     "atualizadoEm": "2026-08-24"
   },
   "torneira": {
-    "nome": "Torneira",
+    "nome": "Torneira de Pia Gourmet",
     "tags": "hidraulica",
-    "linkAmazon": "",
-    "linkMercadoLivre": "https://meli.la/1eAf9Xk",
+    "linkAmazon": "https://link.amazon/B00jXyddd",
+    "linkMercadoLivre": "https://meli.la/2H7P59a",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-08-24",
+    "atualizadoEm": "2026-12-30",
     "apelidos": [
       "Torneira nova"
-    ]
+    ],
+    "destaque": true,
+    "indicado": false,
+    "chamada": "",
+    "imagem": "",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "trena-ou-fita-metrica": {
-    "nome": "Trena ou fita métrica",
+    "nome": "Trena de aço 3mt",
     "tags": "ferramentas",
-    "linkAmazon": "",
+    "linkAmazon": "https://link.amazon/B09rJuxYD",
     "linkMercadoLivre": "https://meli.la/1C6Mh7v",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-08-24",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_719879-MLA99599432572_122025-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_719879-MLA99599432572_122025-P.webp",
+    "destaque": true,
+    "indicado": false,
+    "chamada": "",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "rolo-de-pintura-com-bandeja": {
     "nome": "Rolo de pintura com bandeja",
     "tags": "ferramentas",
-    "linkAmazon": "",
+    "linkAmazon": "https://link.amazon/B07ohvF6o",
     "linkMercadoLivre": "https://meli.la/1x4WqMJ",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-08-24",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_614483-MLA100054743569_122025-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_614483-MLA100054743569_122025-P.webp",
+    "destaque": false,
+    "indicado": false,
+    "chamada": "",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "fita-crepe-para-pintura": {
     "nome": "Fita crepe para pintura",
     "tags": "utensilios, ferramentas",
-    "linkAmazon": "",
+    "linkAmazon": "https://link.amazon/B04aJmX59",
     "linkMercadoLivre": "https://meli.la/1FYMMkD",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-08-24",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_674707-MLA99625829866_122025-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_674707-MLA99625829866_122025-P.webp",
+    "destaque": false,
+    "indicado": false,
+    "chamada": "",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "sifao-completo-para-pia-de-cozinha": {
     "nome": "Sifão completo para pia de cozinha",
     "tags": "hidraulica, água, pia, cozinha",
-    "linkAmazon": "",
+    "linkAmazon": "https://link.amazon/B063gpQhz",
     "linkMercadoLivre": "https://meli.la/1fT7Vkc",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "atualizadoEm": "2026-08-24",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_737696-MLA120369790913_102026-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_737696-MLA120369790913_102026-P.webp",
+    "destaque": true,
+    "indicado": true,
+    "chamada": "",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "potes-plasticos-hermeticos-pequenos": {
     "nome": "Potes plásticos herméticos pequenos",
@@ -250,7 +318,7 @@
   "alicate-de-pressao-grip": {
     "nome": "Alicate de pressão / grip",
     "tags": "",
-    "linkAmazon": "",
+    "linkAmazon": "https://link.amazon/B02ISMVLr",
     "linkMercadoLivre": "https://meli.la/2hZTbUK",
     "linkShopee": "",
     "observacao": "",
@@ -258,22 +326,28 @@
     "destaque": true,
     "chamada": "",
     "apelidos": [],
-    "atualizadoEm": "2026-08-26",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_758587-MLB115561258936_082026-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_758587-MLB115561258936_082026-P.webp",
+    "indicado": false,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "oleo-desengripante": {
     "nome": "Óleo desengripante",
     "tags": "",
-    "linkAmazon": "",
-    "linkMercadoLivre": "https://meli.la/2C5ppDX",
+    "linkAmazon": "https://link.amazon/B0eV6QskM",
+    "linkMercadoLivre": "https://meli.la/1hGdLU4",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
     "destaque": true,
     "chamada": "",
     "apelidos": [],
-    "atualizadoEm": "2026-08-26",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_637616-MLA119959678556_112026-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_778043-MLA121235132785_112026-P.webp",
+    "indicado": true,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "uma-faca-velha": {
     "nome": "Uma faca velha",
@@ -315,18 +389,21 @@
     "atualizadoEm": "2026-08-26"
   },
   "extrator-de-macho-quebrado": {
-    "nome": "Extrator de macho quebrado",
-    "tags": "",
-    "linkAmazon": "",
+    "nome": "Extrator de cano quebrado",
+    "tags": "ferramentas",
+    "linkAmazon": "https://link.amazon/B07dJZi2M",
     "linkMercadoLivre": "https://meli.la/1pU13am",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
     "destaque": false,
-    "chamada": "",
+    "chamada": "Acho que essa é uma das ferramentas indispensáveis na sua caixa, porque vc quase não usa mas quando precisa dela, improvisar dá um trabalhão!",
     "apelidos": [],
-    "atualizadoEm": "2026-08-26",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_945733-MLA100092998911_122025-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_945733-MLA100092998911_122025-P.webp",
+    "indicado": false,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "pano-e-balde": {
     "nome": "Pano e balde",
@@ -349,12 +426,14 @@
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "destaque": false,
-    "chamada": "Chave Teste De Tensao Para Continuidade Eletricista De Fenda, ideal para serviços de reparo e manutenção elétrica residencial e profissional, compatível com instalações de 110v e 220v.",
+    "destaque": true,
+    "chamada": "Primeira checagem antes de qualquer serviço elétrico: encostou, acendeu, tem fase. Barata, simples e já me livrou de confiar só na cor do fio.",
     "apelidos": [],
-    "atualizadoEm": "2026-12-29",
+    "atualizadoEm": "2026-12-30",
     "imagem": "https://http2.mlstatic.com/D_NQ_NP_755203-MLB116527305351_082026-P.webp",
-    "indicado": true
+    "indicado": true,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "multimetro-digital": {
     "nome": "Multímetro Digital Exbom",
@@ -365,11 +444,13 @@
     "observacao": "",
     "ignorar": false,
     "destaque": true,
-    "chamada": "Compacto, robusto e extremamente versátil, ele reúne em um único aparelho todas as funções de medição que você vai precisar no dia a dia, com display iluminado de fácil leitura e proteção de nível profissional.",
+    "chamada": "É o que eu uso para confirmar fase, neutro e terra antes de mexer em tomada — a chave de teste só sugere, o multímetro confirma. Mostrei o passo a passo no tutorial do blog.",
     "apelidos": [],
-    "atualizadoEm": "2026-12-29",
+    "atualizadoEm": "2026-12-30",
     "imagem": "https://http2.mlstatic.com/D_NQ_NP_982076-MLB112116018918_062026-P.webp",
-    "indicado": true
+    "indicado": true,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "luva-isolante-para-eletricista": {
     "nome": "Luva isolante para eletricista",
@@ -379,11 +460,14 @@
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "destaque": false,
+    "destaque": true,
     "chamada": "",
     "apelidos": [],
-    "atualizadoEm": "2026-09-11",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_826096-MLB81695857584_012025-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_826096-MLB81695857584_012025-P.webp",
+    "indicado": true,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "kit-de-chaves-de-fenda-isoladas": {
     "nome": "Kit de chaves de fenda isoladas",
@@ -398,8 +482,11 @@
     "apelidos": [
       "Chave de fenda"
     ],
-    "atualizadoEm": "2026-09-11",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_701755-MLB85959666529_062025-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_701755-MLB85959666529_062025-P.webp",
+    "indicado": false,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "chave-de-teste-chave-de-fenda-com-neon": {
     "nome": "Chave de teste / chave de fenda com neon",
@@ -422,17 +509,19 @@
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "destaque": false,
-    "chamada": "O Alicate Universal 8 Polegadas Isolado 1000 V Tramontina é a opção perfeita para quem precisa de um alicate versátil e resistente.",
+    "destaque": true,
+    "chamada": "Fica na bancada para tudo: cortar fio, segurar peça e apertar o que a mão não alcança. Foi ele que ajustou a altura do acionador no episódio da descarga.",
     "apelidos": [],
-    "atualizadoEm": "2026-12-29",
+    "atualizadoEm": "2026-12-30",
     "imagem": "https://http2.mlstatic.com/D_NQ_NP_816821-MLU74110333009_012024-P.webp",
-    "indicado": true
+    "indicado": true,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "conector-de-derivacao": {
     "nome": "Conector de derivação",
     "tags": "",
-    "linkAmazon": "https://link.amazon/B00fg0kOj",
+    "linkAmazon": "",
     "linkMercadoLivre": "https://meli.la/1JbB97f",
     "linkShopee": "",
     "observacao": "",
@@ -440,8 +529,11 @@
     "destaque": false,
     "chamada": "",
     "apelidos": [],
-    "atualizadoEm": "2026-09-11",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_895772-MLB117320510923_092026-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_895772-MLB117320510923_092026-P.webp",
+    "indicado": false,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "terminal-ilhos-com-alicate-de-crimpar": {
     "nome": "Terminal ilhós com alicate de crimpar",
@@ -454,8 +546,11 @@
     "destaque": false,
     "chamada": "",
     "apelidos": [],
-    "atualizadoEm": "2026-09-12",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_627064-MLA111503546269_052026-P.webp"
+    "atualizadoEm": "2026-12-30",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_627064-MLA111503546269_052026-P.webp",
+    "indicado": false,
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "o-reparo-ou-cartucho-novo-compativel-com-o-modelo-da-sua-torneira": {
     "nome": "O reparo ou cartucho novo, compatível com o modelo da sua torneira",
@@ -472,16 +567,20 @@
   },
   "graxa-de-silicone-ou-vaselina-em-pasta": {
     "nome": "Graxa de Silicone",
-    "tags": "",
+    "tags": "Ferramentas, Elétrica",
     "linkAmazon": "https://link.amazon/B0ckSE52K",
-    "linkMercadoLivre": "https://meli.la/2SDi4jb",
+    "linkMercadoLivre": "https://meli.la/1WJ9f1y",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
     "destaque": false,
     "chamada": "",
     "apelidos": [],
-    "atualizadoEm": "2026-09-12"
+    "atualizadoEm": "2026-12-30",
+    "indicado": false,
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_786499-MLA99608289040_122025-P.webp",
+    "linkVideo": "",
+    "postRelacionado": ""
   },
   "kit-de-reparos-courinhos-para-torneira": {
     "nome": "Kit de reparos/courinhos para torneira",
@@ -497,18 +596,105 @@
     "atualizadoEm": "2026-09-12"
   },
   "tupia-6mm-550w-2-pincas-gkf550-bosch-jogo-de-fresas-evald": {
-    "nome": "Tupia Bosch Gkf550  + Jogo De Fresas",
+    "nome": "Tupia Bosch Gkf550 Com 2 Pinças",
     "tags": "ferramentas, marcenaria",
-    "linkAmazon": "",
-    "linkMercadoLivre": "https://meli.la/25h7hHJ",
+    "linkAmazon": "https://link.amazon/B0gNYrHGe",
+    "linkMercadoLivre": "https://meli.la/2Sh2H7u",
     "linkShopee": "",
     "observacao": "",
     "ignorar": false,
-    "destaque": false,
+    "destaque": true,
     "indicado": true,
     "chamada": "Potente e leve, tem design compacto e emborrachado para melhor ergonomia e firmeza no manuseio.",
-    "imagem": "https://http2.mlstatic.com/D_NQ_NP_773881-MLA99896102045_112025-P.webp",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_783924-MLB120303735293_102026-P.webp",
     "apelidos": [],
-    "atualizadoEm": "2026-12-29"
+    "atualizadoEm": "2026-12-30",
+    "linkVideo": "",
+    "postRelacionado": ""
+  },
+  "jogo-de-12-fresas-para-tupia-vonder": {
+    "nome": "Jogo De 12 Fresas para Tupia - Vonder",
+    "tags": "",
+    "linkAmazon": "https://link.amazon/B0cTle8Vo",
+    "linkMercadoLivre": "https://meli.la/1HDrgNQ",
+    "linkShopee": "",
+    "observacao": "",
+    "ignorar": false,
+    "destaque": true,
+    "indicado": true,
+    "chamada": "Esse kit é o que me salva nos meus trabalhos, um kit completo e barato que atende aos principais trabalhos.",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_820597-MLA69387160679_052023-P.webp",
+    "linkVideo": "",
+    "postRelacionado": "",
+    "apelidos": [],
+    "atualizadoEm": "2026-12-30"
+  },
+  "serra-tico-tico-gst-680-500w-bosch": {
+    "nome": "Serra Tico-tico Gst 680 500w - Bosch",
+    "tags": "Ferramentas, Marcenaria",
+    "linkAmazon": "https://link.amazon/B0eZ6S8a8",
+    "linkMercadoLivre": "https://meli.la/2y73b9Y",
+    "linkShopee": "",
+    "observacao": "",
+    "ignorar": false,
+    "destaque": true,
+    "indicado": true,
+    "chamada": "Essa ferramenta era um sonho de consumo, eu fiquei muito feliz quando consegui comprar ela, porque com ela eu consigo fazer os furos para os alto falantes sem sacrificio.",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_835377-MLA99562226970_122025-P.webp",
+    "linkVideo": "",
+    "postRelacionado": "",
+    "apelidos": [],
+    "atualizadoEm": "2026-12-30"
+  },
+  "ferro-de-solda-60w-bivolt": {
+    "nome": "Ferro de Solda 60w Bivolt",
+    "tags": "Eletrônica",
+    "linkAmazon": "https://link.amazon/B0bCHysM0",
+    "linkMercadoLivre": "https://meli.la/1gTrRaL",
+    "linkShopee": "",
+    "observacao": "",
+    "ignorar": false,
+    "destaque": true,
+    "indicado": true,
+    "chamada": "Um bom ferro de solda",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_988367-MLB117033678548_102026-P.webp",
+    "linkVideo": "",
+    "postRelacionado": "",
+    "apelidos": [],
+    "atualizadoEm": "2026-12-30"
+  },
+  "esmerilhadeira-angular-750w-stanley": {
+    "nome": "Esmerilhadeira Angular 750W - Stanley",
+    "tags": "Ferramentas, Serralheiria",
+    "linkAmazon": "https://link.amazon/B0egyxkLg",
+    "linkMercadoLivre": "https://meli.la/1fATycX",
+    "linkShopee": "",
+    "observacao": "",
+    "ignorar": false,
+    "destaque": true,
+    "indicado": true,
+    "chamada": "Uma ferramenta super importante na bancada, cortar, lixar, e desbastar é com ela.",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_677984-MLA99465147376_112025-P.webp",
+    "linkVideo": "",
+    "postRelacionado": "",
+    "apelidos": [],
+    "atualizadoEm": "2026-12-30"
+  },
+  "parafusadeira-e-furadeira-3-8-vonder": {
+    "nome": "Parafusadeira E Furadeira 3/8 - Vonder",
+    "tags": "Ferramentas",
+    "linkAmazon": "https://link.amazon/B05oid7Sn",
+    "linkMercadoLivre": "https://meli.la/1Y29tV4",
+    "linkShopee": "",
+    "observacao": "",
+    "ignorar": false,
+    "destaque": true,
+    "indicado": true,
+    "chamada": "Uma excelente ferramenta muito versátil, é a mesma q uso no dia a dia. Com fio não me deixa na mão.",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_712769-MLA108022521197_032026-P.webp",
+    "linkVideo": "",
+    "postRelacionado": "",
+    "apelidos": [],
+    "atualizadoEm": "2026-12-30"
   }
 }

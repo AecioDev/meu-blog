@@ -38,9 +38,20 @@ const PORTA = Number(process.env.PORTA_PAINEL) || 5173;
  * no formulário de pauta.
  */
 const ARQ_CATEGORIAS = path.join(RAIZ, 'src', 'dados', 'categorias.json');
-const CATEGORIAS = JSON.parse(fs.readFileSync(ARQ_CATEGORIAS, 'utf8'))
-  .filter((categoria) => categoria.publica)
-  .map((categoria) => categoria.nome);
+
+/** Lê as categorias públicas direto do JSON (reflete categorias criadas sem reiniciar). */
+function lerCategoriasPublicas() {
+  const lista = lerJson(ARQ_CATEGORIAS, []);
+  return lista.filter((c) => c.publica).map((c) => c.nome);
+}
+
+const PALETA_NOVA_CATEGORIA = [
+  { chip: 'bg-ceu-600 text-white', barra: 'bg-ceu-500' },
+  { chip: 'bg-uva-600 text-white', barra: 'bg-uva-500' },
+  { chip: 'bg-obra-600 text-white', barra: 'bg-obra-500' },
+  { chip: 'bg-menta-600 text-white', barra: 'bg-menta-500' },
+  { chip: 'bg-tijolo-700 text-white', barra: 'bg-tijolo-500' },
+];
 
 /**
  * Link de afiliado envelhece: oferta expira, produto sai de linha. A ideia é
@@ -353,7 +364,7 @@ function dataDoPost(pubDate, arquivo) {
 function rascunhoCompleto(dados, corpo) {
   const temTitulo = Boolean(dados['TÍTULO'] || dados['TITULO']);
   const temDescricao = Boolean(dados['DESCRIÇÃO'] || dados['DESCRICAO']);
-  const temCategoria = CATEGORIAS.includes((dados['CATEGORIA'] || '').trim());
+  const temCategoria = lerCategoriasPublicas().includes((dados['CATEGORIA'] || '').trim());
   const temCorpo = corpo.trim().length > 400;
   return temTitulo && temDescricao && temCategoria && temCorpo;
 }
@@ -1133,7 +1144,7 @@ async function montarEstado() {
 
   return {
     etapas: ETAPAS,
-    categorias: CATEGORIAS,
+    categorias: lerCategoriasPublicas(),
     cards,
     pautas,
     catalogo,
@@ -1345,6 +1356,51 @@ const servidor = http.createServer(async (req, res) => {
       }
 
       return responderJson(res, { erro: 'rota não encontrada' }, 404);
+    }
+
+    if (rota === '/api/categorias' && req.method === 'POST') {
+      const corpo = await lerCorpo(req);
+      const nome = String(corpo.nome || '').trim();
+      if (!nome) return responderJson(res, { erro: 'informe o nome da categoria' }, 400);
+
+      const slug = slugificar(nome);
+      if (!slug) return responderJson(res, { erro: 'nome de categoria inválido' }, 400);
+
+      const lista = lerJson(ARQ_CATEGORIAS, []);
+      const existente = lista.find((c) => c.slug === slug);
+      if (existente) {
+        if (!existente.publica) {
+          existente.publica = true;
+          gravarJson(ARQ_CATEGORIAS, lista);
+        }
+        return responderJson(res, {
+          categoria: existente.nome,
+          categorias: lista.filter((c) => c.publica).map((c) => c.nome),
+          jaExistia: true,
+        });
+      }
+
+      const estilo = PALETA_NOVA_CATEGORIA[lista.length % PALETA_NOVA_CATEGORIA.length];
+      const nova = {
+        nome,
+        slug,
+        publica: true,
+        emoji: '🏷️',
+        icone: 'material-symbols:category-outline',
+        chip: estilo.chip,
+        barra: estilo.barra,
+      };
+      lista.push(nova);
+      gravarJson(ARQ_CATEGORIAS, lista);
+      return responderJson(
+        res,
+        {
+          categoria: nova.nome,
+          categorias: lista.filter((c) => c.publica).map((c) => c.nome),
+          jaExistia: false,
+        },
+        201
+      );
     }
 
     if (rota === '/api/pautas' && req.method === 'POST') {
