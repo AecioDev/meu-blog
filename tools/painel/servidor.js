@@ -410,6 +410,7 @@ function lerRascunhos() {
       data: dataDoPost(dados['DATA'], arquivo),
       produtos: juntarProdutos(lerProdutosCitados(texto), lerMateriaisDoCorpo(corpo)),
       temPromptsPendentes: pasta ? existe(path.join(pasta, 'prompts-imagens.md')) : false,
+      textoPronto: pasta ? existe(path.join(pasta, ARQ_ORIGINAL)) : false,
     });
   }
   return mapa;
@@ -474,6 +475,112 @@ function lerPublicados() {
 }
 
 // ---------------------------------------------------------------------------
+// conteúdo pronto (o autor já escreveu; o redator só revisa)
+
+/** Cópia intacta do texto colado no painel, ao lado do `post.md`. */
+const ARQ_ORIGINAL = 'original-autor.md';
+
+/** Blocos de metadado que podem vir depois do artigo, separados por "---". */
+const METADADO_DE_PRODUCAO =
+  /^(ISCA DE CADASTRO|PRODUTOS RELACIONADOS|BRIEFING PARA A ETAPA VISUAL)\b/;
+
+/**
+ * Troca o separador "---" do meio do artigo por "***", que o Markdown trata
+ * igual. No `post.md` um "---" isolado quer dizer "acabou o artigo", então
+ * deixá-lo faria a pré-visualização cortar o texto ali. Fica de fora o "---"
+ * que abre metadado de produção, o que está dentro de bloco de código e o
+ * que vem colado embaixo de uma linha (aí ele é marcação de subtítulo).
+ */
+function protegerSeparadores(texto) {
+  const linhas = texto.split('\n');
+  let emCodigo = false;
+  return linhas
+    .map((linha, i) => {
+      if (/^\s*```/.test(linha)) emCodigo = !emCodigo;
+      if (emCodigo || !/^-{3,}\s*$/.test(linha)) return linha;
+      if (i > 0 && linhas[i - 1].trim()) return linha;
+      const seguinte = linhas.slice(i + 1).find((l) => l.trim()) || '';
+      return METADADO_DE_PRODUCAO.test(seguinte.trim()) ? linha : '***';
+    })
+    .join('\n');
+}
+
+/**
+ * Separa o texto colado em metadado e corpo. Aceita texto puro, frontmatter
+ * YAML e o cabeçalho "TÍTULO: ..." dos rascunhos. O "# Título" da primeira
+ * linha sai do corpo porque o layout do blog já escreve o <h1>. Fora isso o
+ * texto não é alterado.
+ */
+function separarConteudoPronto(bruto) {
+  const original = String(bruto || '')
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n?/g, '\n')
+    .trim();
+  let corpo = original;
+  let dados = {};
+
+  if (/^---\s*\n/.test(corpo)) {
+    const lido = lerFrontmatter(corpo);
+    if (lido.dados.title || lido.dados.description) ({ dados, corpo } = lido);
+  } else if (/^T[ÍI]TULO:/.test(corpo) && corpo.includes('\n---')) {
+    ({ dados, corpo } = lerCabecalhoRascunho(corpo));
+  }
+  corpo = corpo.trim();
+
+  let tituloDoCorpo = '';
+  const h1 = corpo.match(/^#\s+(.+)(?:\n|$)/);
+  if (h1) {
+    tituloDoCorpo = h1[1].replace(/\*\*/g, '').trim();
+    corpo = corpo.slice(h1[0].length).trim();
+  }
+
+  const campo = (...nomes) => {
+    const valor = nomes.map((n) => dados[n]).find(Boolean) || '';
+    return /^[>|]-?$/.test(valor) ? '' : valor; // YAML em várias linhas: não lido
+  };
+
+  return {
+    original: original + '\n',
+    corpo: protegerSeparadores(corpo),
+    titulo: campo('title', 'TÍTULO', 'TITULO') || tituloDoCorpo,
+    descricao: campo('description', 'DESCRIÇÃO', 'DESCRICAO'),
+    categoria: campo('category', 'CATEGORIA'),
+    tags: campo('tags', 'TAGS').replace(/[[\]"']/g, '').trim(),
+    capa: campo('SUGESTÃO DE IMAGEM DE CAPA'),
+    altCapa: campo('coverImageAlt', 'ALT TEXT DA IMAGEM'),
+  };
+}
+
+/**
+ * Lê do formulário de pauta o texto pronto, se houver. O que foi digitado
+ * nos campos vence o que veio dentro do texto colado.
+ */
+function lerProntoDoFormulario(corpo) {
+  if (!corpo.textoPronto) return null;
+  const pronto = separarConteudoPronto(corpo.conteudo);
+  corpo.titulo = String(corpo.titulo || '').trim() || pronto.titulo;
+  if (!corpo.categoria && lerCategoriasPublicas().includes(pronto.categoria)) {
+    corpo.categoria = pronto.categoria;
+  }
+  // a descrição ocupa uma linha só no cabeçalho do rascunho
+  pronto.descricao =
+    String(corpo.descricao || '').replace(/\s+/g, ' ').trim() || pronto.descricao;
+  return pronto;
+}
+
+/** Motivo para não gravar o texto pronto, ou '' se pode seguir. */
+function impedimentoDoPronto(pronto, slug) {
+  if (!pronto.corpo) return 'cole o texto do post';
+  if (lerRascunhos().has(slug)) {
+    return 'já existe um rascunho com esse nome em drafts/ — exclua ele no quadro ou mude o título';
+  }
+  if (existe(path.join(PASTA_POSTS, slug))) {
+    return 'já existe um post no blog com esse endereço — mude o título';
+  }
+  return '';
+}
+
+// ---------------------------------------------------------------------------
 // criação do rascunho
 
 /**
@@ -481,8 +588,13 @@ function lerPublicados() {
  * preenchido com o que a pauta sabe. O corpo fica vazio de propósito: com
  * título mas sem descrição nem texto, o card cai em "Rascunho em andamento"
  * e só passa para "Aguardando revisão" quando estiver completo de verdade.
+ *
+ * Com `pronto` (ver `separarConteudoPronto`), o corpo já nasce com o texto
+ * que o autor colou, e o original vai intacto para `original-autor.md`. É a
+ * existência desse arquivo que marca o rascunho como "texto pronto": o
+ * redator só revisa, e pode comparar com o que o autor mandou.
  */
-function criarRascunho(pauta) {
+function criarRascunho(pauta, pronto = null) {
   const slug = pauta.slug || slugificar(pauta.titulo);
   const pasta = path.join(PASTA_DRAFTS, slug);
   const arquivo = path.join(pasta, 'post.md');
@@ -493,21 +605,26 @@ function criarRascunho(pauta) {
 
   const linhas = [
     `TÍTULO: ${pauta.titulo}`,
-    'DESCRIÇÃO: ',
+    `DESCRIÇÃO: ${pronto?.descricao || ''}`,
     `CATEGORIA: ${pauta.categoria || ''}`,
-    'TAGS: ',
-    'SUGESTÃO DE IMAGEM DE CAPA: ',
-    'ALT TEXT DA IMAGEM: ',
+    `TAGS: ${pronto?.tags || ''}`,
+    `SUGESTÃO DE IMAGEM DE CAPA: ${pronto?.capa || ''}`,
+    `ALT TEXT DA IMAGEM: ${pronto?.altCapa || ''}`,
     '',
     '---',
     '',
   ];
-  if (pauta.observacao) {
+  if (pronto) {
+    // a observação não entra no corpo aqui: o texto é do autor e fica como
+    // ele mandou. Ela segue para o redator pelo prompt do fluxo.
+    linhas.push(pronto.corpo, '');
+  } else if (pauta.observacao) {
     linhas.push(`<!-- da pauta: ${pauta.observacao} -->`, '');
   }
 
   fs.mkdirSync(pasta, { recursive: true });
   fs.writeFileSync(arquivo, linhas.join('\n'));
+  if (pronto) fs.writeFileSync(path.join(pasta, ARQ_ORIGINAL), pronto.original);
 
   // Experiência prática pode ser longa — vira arquivo próprio em vez de
   // comentário dentro do post.md, para o redator ler com a ferramenta
@@ -609,9 +726,42 @@ function comentavel(id, htmlInterno) {
   return `<div class="bloco-comentavel" data-bloco="${id}">${htmlInterno}</div>`;
 }
 
+/**
+ * Texto escrito fora do blog costuma vir sem linha em branco entre o
+ * subtítulo e o parágrafo, ou entre a frase e a lista que ela anuncia. O
+ * conversor abaixo separa bloco por linha em branco, então ela é incluída
+ * aqui — só para a leitura, sem mexer no arquivo.
+ */
+function separarBlocosColados(md) {
+  return md
+    .replace(/^#{1,6}\s.*$/gm, '\n$&\n')
+    .split(/\n{2,}/)
+    .map((bloco) => {
+      const linhas = bloco.split('\n');
+      const ehItem = (l) => /^\s*([-*]|\d+\.)\s+/.test(l);
+      const primeiro = linhas.findIndex(ehItem);
+      if (primeiro > 0) linhas.splice(primeiro, 0, '');
+      return linhas.join('\n');
+    })
+    .join('\n\n');
+}
+
+/** Tabela Markdown (linha de títulos, linha de traços, linhas de dados). */
+function tabelaParaHtml(linhas) {
+  const celulas = (linha, tag) =>
+    linha
+      .trim()
+      .replace(/^\||\|$/g, '')
+      .split('|')
+      .map((c) => `<${tag}>${markdownInline(c.trim())}</${tag}>`)
+      .join('');
+  const corpo = linhas.slice(2).map((l) => `<tr>${celulas(l, 'td')}</tr>`).join('');
+  return `<table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr>${celulas(linhas[0], 'th')}</tr></thead><tbody>${corpo}</tbody></table>`;
+}
+
 /** Conversor de Markdown simples, do jeito que o Redator escreve — não é CommonMark completo. */
 function markdownParaHtml(md, slug) {
-  const blocos = md.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+  const blocos = separarBlocosColados(md).split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
   const html = [];
   let proximoBlocoId = 0;
 
@@ -636,8 +786,13 @@ function markdownParaHtml(md, slug) {
       continue;
     }
 
-    if (/^-{3,}$/.test(bloco)) {
+    if (/^(-{3,}|\*{3,})$/.test(bloco)) {
       html.push('<hr>');
+      continue;
+    }
+
+    if (linhas.length > 1 && linhas[0].includes('|') && /^[\s|:-]*-[\s|:-]*\|[\s|:-]*$/.test(linhas[1])) {
+      html.push(comentavel(proximoBlocoId++, tabelaParaHtml(linhas)));
       continue;
     }
 
@@ -933,6 +1088,12 @@ function acharNoCatalogo(nomeCitado, catalogo) {
   const chave = slugificar(nomeCitado);
   if (catalogo[chave]) return { chave, produto: catalogo[chave] };
 
+  // a chave não muda quando o produto é renomeado, então o nome atual
+  // também precisa valer
+  for (const [k, produto] of Object.entries(catalogo)) {
+    if (slugificar(produto.nome) === chave) return { chave: k, produto };
+  }
+
   for (const [k, produto] of Object.entries(catalogo)) {
     const apelidos = Array.isArray(produto.apelidos) ? produto.apelidos : [];
     if (apelidos.some((a) => slugificar(a) === chave)) {
@@ -1101,6 +1262,8 @@ async function montarEstado() {
       produtos,
       pendencias,
       corpo: rascunho.corpo,
+      textoPronto: rascunho.textoPronto,
+      observacaoDaPauta: pautas.find((p) => p.slug === slug)?.observacao || '',
       comentarios: comentarios[slug] || [],
     });
   }
@@ -1405,6 +1568,7 @@ const servidor = http.createServer(async (req, res) => {
 
     if (rota === '/api/pautas' && req.method === 'POST') {
       const corpo = await lerCorpo(req);
+      const pronto = lerProntoDoFormulario(corpo);
       const titulo = String(corpo.titulo || '').trim();
       if (!titulo) return responderJson(res, { erro: 'informe o título da pauta' }, 400);
 
@@ -1421,11 +1585,14 @@ const servidor = http.createServer(async (req, res) => {
       if (pautas.some((p) => p.slug === nova.slug)) {
         return responderJson(res, { erro: 'já existe uma pauta com esse nome' }, 409);
       }
+      const impedimento = pronto && impedimentoDoPronto(pronto, nova.slug);
+      if (impedimento) return responderJson(res, { erro: impedimento }, 409);
+
       pautas.push(nova);
       gravarJson(ARQ_PAUTAS, pautas);
 
       let rascunho = null;
-      if (corpo.criarRascunho) rascunho = criarRascunho(nova);
+      if (pronto || corpo.criarRascunho) rascunho = criarRascunho(nova, pronto);
 
       return responderJson(res, { ...nova, rascunho }, 201);
     }
@@ -1446,6 +1613,7 @@ const servidor = http.createServer(async (req, res) => {
       if (!pauta) return responderJson(res, { erro: 'pauta não encontrada' }, 404);
 
       const corpo = await lerCorpo(req);
+      const pronto = lerProntoDoFormulario(corpo);
       const titulo = String(corpo.titulo || '').trim();
       if (!titulo) return responderJson(res, { erro: 'informe o título da pauta' }, 400);
 
@@ -1457,6 +1625,10 @@ const servidor = http.createServer(async (req, res) => {
       // rascunho já criado fica onde está: renomear a pasta quebraria o que
       // o redator escreveu. O slug só muda enquanto for só pauta.
       const temRascunho = existe(path.join(PASTA_DRAFTS, pauta.slug));
+      const impedimento =
+        pronto && impedimentoDoPronto(pronto, temRascunho ? pauta.slug : novoSlug);
+      if (impedimento) return responderJson(res, { erro: impedimento }, 409);
+
       pauta.titulo = titulo;
       if (!temRascunho) pauta.slug = novoSlug;
       pauta.categoria = corpo.categoria || '';
@@ -1464,7 +1636,8 @@ const servidor = http.createServer(async (req, res) => {
       pauta.experienciaPratica = corpo.experienciaPratica || '';
 
       gravarJson(ARQ_PAUTAS, pautas);
-      return responderJson(res, { ...pauta, slugMantido: temRascunho });
+      const rascunho = pronto ? criarRascunho(pauta, pronto) : null;
+      return responderJson(res, { ...pauta, slugMantido: temRascunho, rascunho });
     }
 
     if (rota.startsWith('/api/pautas/') && req.method === 'DELETE') {

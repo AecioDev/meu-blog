@@ -79,7 +79,7 @@ category: 'Hidráulica'
 tags: ['pia', 'entupimento']   # opcional
 coverImage: './capa.jpg'
 coverImageAlt: 'Descrição da imagem para quem não enxerga'
-author: 'Equipe Crescendo na Obra'   # opcional, já tem padrão
+author: 'Nome do colaborador'   # só se não for do editor; sem isso, usa o padrão
 featured: false                       # true = aparece em destaque na home
 draft: false                          # true = some do site sem apagar o arquivo
 ---
@@ -99,7 +99,7 @@ Seu texto aqui, em Markdown normal.
 | `tags` | não | Lista de strings |
 | `coverImage` | sim | Relativo à pasta do post (`./capa.jpg`) |
 | `coverImageAlt` | sim | Acessibilidade — descreva a imagem de verdade |
-| `author` | não | Padrão: "Equipe Crescendo na Obra" |
+| `author` | não | Padrão: o editor, "Aécio Miranda" (`src/consts.ts`) |
 | `featured` | não | Padrão `false` |
 | `draft` | não | Padrão `false` |
 

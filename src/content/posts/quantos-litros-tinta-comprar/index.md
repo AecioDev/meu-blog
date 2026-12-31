@@ -6,7 +6,6 @@ category: 'Pintura'
 tags: ['tinta', 'pintura', 'reforma', 'economia doméstica', 'primeira reforma']
 coverImage: './capa.jpg'
 coverImageAlt: 'Ilustração de uma lata de tinta aberta com um rolo de pintura apoiado ao lado'
-author: 'Equipe Crescendo na Obra'
 featured: false
 materiais:
   - trena-ou-fita-metrica

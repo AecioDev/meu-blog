@@ -45,7 +45,10 @@ repetir manualmente o que já está lá. Ela pode conter:
 - imagens do corpo (`passo-1.jpg`, `apoio-1.jpg`...);
 - `prompts-imagens.md` — o plano visual completo, escrito pelo
   `gerador-imagens-crescendo-na-obra` (veja "Validação do plano visual"
-  mais abaixo).
+  mais abaixo);
+- `original-autor.md` e `experiencia-autor.md` — material de trabalho do
+  autor. **Nunca vão para o post**: o texto que vale é sempre o do `post.md`,
+  já revisado.
 
 **Leia o pacote inteiro antes de perguntar qualquer coisa.** Título,
 descrição, categoria e corpo vêm do `post.md`; capa e alt text vêm de
@@ -228,7 +231,7 @@ category: "Hidráulica" # deve estar publicada em src/dados/categorias.json
 tags: ["opcional", "array de strings"]
 coverImage: "./capa.jpg" # sempre relativo à pasta do post
 coverImageAlt: "Descrição da imagem para acessibilidade"
-author: "Equipe Crescendo na Obra"
+# author: só para post de colaborador; sem o campo, sai no nome do editor (src/consts.ts)
 featured: false # true só quando o usuário pedir explicitamente destaque
 draft: false # true monta o post sem publicá-lo no site
 ---

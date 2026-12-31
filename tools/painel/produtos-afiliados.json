@@ -342,7 +342,9 @@
     "ignorar": false,
     "destaque": true,
     "chamada": "",
-    "apelidos": [],
+    "apelidos": [
+      "Desengripante"
+    ],
     "atualizadoEm": "2026-12-30",
     "imagem": "https://http2.mlstatic.com/D_NQ_NP_778043-MLA121235132785_112026-P.webp",
     "indicado": true,
@@ -359,7 +361,9 @@
     "ignorar": true,
     "destaque": false,
     "chamada": "",
-    "apelidos": [],
+    "apelidos": [
+      "Uma faca"
+    ],
     "atualizadoEm": "2026-08-26"
   },
   "alicate-de-pressao-aquele-tipo-grip-que-trava-a-mordida": {
@@ -511,7 +515,9 @@
     "ignorar": false,
     "destaque": true,
     "chamada": "Fica na bancada para tudo: cortar fio, segurar peça e apertar o que a mão não alcança. Foi ele que ajustou a altura do acionador no episódio da descarga.",
-    "apelidos": [],
+    "apelidos": [
+      "Alicate e desengripante"
+    ],
     "atualizadoEm": "2026-12-30",
     "imagem": "https://http2.mlstatic.com/D_NQ_NP_816821-MLU74110333009_012024-P.webp",
     "indicado": true,
@@ -597,7 +603,7 @@
   },
   "tupia-6mm-550w-2-pincas-gkf550-bosch-jogo-de-fresas-evald": {
     "nome": "Tupia Bosch Gkf550 Com 2 Pinças",
-    "tags": "ferramentas, marcenaria",
+    "tags": "Ferramentas, Marcenaria",
     "linkAmazon": "https://link.amazon/B0gNYrHGe",
     "linkMercadoLivre": "https://meli.la/2Sh2H7u",
     "linkShopee": "",
@@ -605,7 +611,7 @@
     "ignorar": false,
     "destaque": true,
     "indicado": true,
-    "chamada": "Potente e leve, tem design compacto e emborrachado para melhor ergonomia e firmeza no manuseio.",
+    "chamada": "Comprei para tirar as rebarbas da caixa da serra de bancada e virou a ferramenta do acabamento aqui. No episódio da restauração dá para ver ela trabalhando — inclusive onde eu errei e ela mordeu a madeira.",
     "imagem": "https://http2.mlstatic.com/D_NQ_NP_783924-MLB120303735293_102026-P.webp",
     "apelidos": [],
     "atualizadoEm": "2026-12-30",
@@ -665,7 +671,7 @@
   },
   "esmerilhadeira-angular-750w-stanley": {
     "nome": "Esmerilhadeira Angular 750W - Stanley",
-    "tags": "Ferramentas, Serralheiria",
+    "tags": "Ferramentas, Serralheria",
     "linkAmazon": "https://link.amazon/B0egyxkLg",
     "linkMercadoLivre": "https://meli.la/1fATycX",
     "linkShopee": "",
@@ -696,5 +702,44 @@
     "postRelacionado": "",
     "apelidos": [],
     "atualizadoEm": "2026-12-30"
+  },
+  "acabamento-valvula-docol-branco": {
+    "nome": "Acabamento Válvula Descarga Branco",
+    "tags": "Hidráulica",
+    "linkAmazon": "https://link.amazon/B0jdTKQxW",
+    "linkMercadoLivre": "https://meli.la/2zVckwv",
+    "linkShopee": "",
+    "observacao": "",
+    "ignorar": false,
+    "destaque": false,
+    "indicado": true,
+    "chamada": "Encontrei esse acabamento no primeiro depósito de materiais de construção que entrei, se quiser receber em casa, clica no botão onde comprar.",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_856890-MLA96145753659_102025-P.webp",
+    "linkVideo": "",
+    "postRelacionado": "",
+    "apelidos": [
+      "Acionador de descarga novo",
+      "Acionador de descarga Blukit"
+    ],
+    "atualizadoEm": "2026-12-30"
+  },
+  "jogo-de-chave-de-fenda-e-phillips-7-pecas-tramontina": {
+    "nome": "Jogo De Chave De Fenda E Phillips 7 Peças Tramontina",
+    "tags": "Ferramentas",
+    "linkAmazon": "https://link.amazon/B0hwVvcam",
+    "linkMercadoLivre": "https://meli.la/13Q3sRY",
+    "linkShopee": "",
+    "observacao": "",
+    "ignorar": false,
+    "destaque": true,
+    "indicado": true,
+    "chamada": "Esse kit de chaves tramontina são de qualidade e aguentam o tranco quando vc mais precisa, foi desse kit q usei pra trocar o acionador da descarga do banheiro.",
+    "imagem": "https://http2.mlstatic.com/D_NQ_NP_668701-MLA99593260406_122025-P.webp",
+    "linkVideo": "",
+    "postRelacionado": "como-trocar-o-acionador-da-descarga",
+    "apelidos": [
+      "Chave de fenda ou Philips"
+    ],
+    "atualizadoEm": "2026-12-31"
   }
 }

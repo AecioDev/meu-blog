@@ -7,7 +7,6 @@ category: 'Pintura'
 tags: ['tinta', 'comparativo', 'economia', 'parede']
 coverImage: './capa.jpg'
 coverImageAlt: 'Ilustração de um rolo de pintura roxo passando tinta amarela na parede'
-author: 'Equipe Crescendo na Obra'
 featured: true
 ---
 

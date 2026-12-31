@@ -6,7 +6,6 @@ category: "Hidráulica"
 tags: ["torneira", "reparo de torneira", "courinho", "vazamento", "hidráulica", "manutenção"]
 coverImage: "./capa.png"
 coverImageAlt: "Ilustração de uma torneira estilizada com uma gota d'água caindo do bico, sobre fundo azul em gradiente"
-author: "Equipe Crescendo na Obra"
 featured: false
 draft: false
 materiais:

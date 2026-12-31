@@ -12,6 +12,7 @@
  */
 import { Icon } from 'astro-icon/components';
 import catalogo from '../../tools/painel/produtos-afiliados.json';
+import BotaoLoja from './BotaoLoja.astro';
 import { ICONE_CAIXA } from '../utils/icones';
 
 interface Props {
@@ -21,11 +22,11 @@ interface Props {
 
 const { materiais = [] } = Astro.props;
 
-/** Mesma ordem do painel. */
+/** Mesma ordem de /indicados. */
 const LOJAS = [
-  { campo: 'linkAmazon', nome: 'Amazon' },
-  { campo: 'linkMercadoLivre', nome: 'Mercado Livre' },
-  { campo: 'linkShopee', nome: 'Shopee' },
+  { campo: 'linkMercadoLivre', nome: 'Mercado Livre', estilo: 'ml' },
+  { campo: 'linkAmazon', nome: 'Amazon', estilo: 'amazon' },
+  { campo: 'linkShopee', nome: 'Shopee', estilo: 'shopee' },
 ] as const;
 
 type Produto = {
@@ -46,6 +47,7 @@ const itens = materiais
 
     const lojas = LOJAS.map((loja) => ({
       nome: loja.nome,
+      estilo: loja.estilo,
       href: (produto[loja.campo] ?? '').trim(),
     })).filter((loja) => loja.href);
 
@@ -89,14 +91,12 @@ const itens = materiais
             </span>
             <span class="flex flex-wrap gap-2">
               {item.lojas.map((loja) => (
-                <a
+                <BotaoLoja
                   href={loja.href}
-                  rel="sponsored nofollow noopener"
-                  target="_blank"
-                  class="rounded-lg border-2 border-borda px-3 py-1.5 text-sm font-bold text-tinta-suave transition-colors hover:border-obra-400 hover:text-tinta"
-                >
-                  {loja.nome}
-                </a>
+                  nome={loja.nome}
+                  estilo={loja.estilo}
+                  produto={item.nome}
+                />
               ))}
             </span>
           </li>

@@ -6,7 +6,6 @@ category: "Elétrica"
 tags: ["elétrica", "fase", "neutro", "terra", "chave de teste", "multímetro", "segurança elétrica"]
 coverImage: "./capa.jpg"
 coverImageAlt: "Ilustração de uma chave de teste com a lâmpada acesa, representando o tema de identificação de fase, neutro e terra na elétrica residencial."
-author: "Equipe Crescendo na Obra"
 featured: false
 draft: false
 materiais:

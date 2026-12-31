@@ -6,7 +6,6 @@ category: 'Elétrica'
 tags: ['chuveiro', 'resistência', 'segurança', 'diagnóstico']
 coverImage: './capa.jpg'
 coverImageAlt: 'Ilustração de uma lâmpada acesa sobre fundo amarelo, representando energia elétrica'
-author: 'Equipe Crescendo na Obra'
 featured: false
 ---
 

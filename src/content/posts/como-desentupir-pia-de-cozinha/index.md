@@ -6,7 +6,6 @@ category: "Hidráulica"
 tags: ["pia", "entupimento", "cozinha", "passo a passo", "sifão"]
 coverImage: "./capa.jpg"
 coverImageAlt: "Ilustração de uma pia de cozinha com o gabinete aberto, mostrando o sifão em curva embaixo da cuba"
-author: "Equipe Crescendo na Obra"
 featured: false
 draft: false
 materiais:

@@ -72,8 +72,8 @@
     "barra": "bg-obra-500"
   },
   {
-    "nome": "Serralheiria",
-    "slug": "serralheiria",
+    "nome": "Serralheria",
+    "slug": "serralheria",
     "publica": true,
     "emoji": "🏷️",
     "icone": "material-symbols:category-outline",

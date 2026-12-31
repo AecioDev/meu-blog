@@ -6,7 +6,6 @@ category: "Hidráulica"
 tags: ["cano quebrado", "torneira quebrada", "hidráulica", "reparo", "manutenção"]
 coverImage: "./capa.jpg"
 coverImageAlt: "Pedaço de cano rosqueado quebrado saindo da parede, com chave inglesa, fita veda-rosca e esponja no chão ao lado"
-author: "Equipe Crescendo na Obra"
 featured: false
 draft: false
 materiais:

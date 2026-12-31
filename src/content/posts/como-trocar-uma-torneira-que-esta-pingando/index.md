@@ -6,7 +6,6 @@ category: 'Hidráulica'
 tags: ['torneira', 'vazamento', 'passo a passo', 'economia']
 coverImage: './capa.jpg'
 coverImageAlt: 'Ilustração de uma torneira azul com uma gota d’água caindo'
-author: 'Equipe Crescendo na Obra'
 featured: true
 materiais:
   - chave-inglesa-ajustavel

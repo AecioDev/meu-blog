@@ -15,7 +15,7 @@ import {
   urlDoPost,
   tempoDeLeitura,
 } from '../utils/posts';
-import { NEWSLETTER_ATIVA, SITE_TITLE } from '../consts';
+import { AUTOR_NOME, NEWSLETTER_ATIVA, SITE_TITLE } from '../consts';
 
 interface Props {
   post: Post;
@@ -37,6 +37,8 @@ const {
 
 const estilo = estiloCategoria(category);
 const minutos = tempoDeLeitura(post.body);
+/** Post de colaborador traz `author` no frontmatter; sem ele, é do dono do blog. */
+const ehDoEditor = author === AUTOR_NOME;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -45,7 +47,11 @@ const jsonLd = {
   description,
   datePublished: pubDate.toISOString(),
   ...(updatedDate ? { dateModified: updatedDate.toISOString() } : {}),
-  author: { '@type': 'Organization', name: author },
+  author: {
+    '@type': 'Person',
+    name: author,
+    ...(ehDoEditor ? { url: new URL('/sobre/', Astro.site).href } : {}),
+  },
   publisher: { '@type': 'Organization', name: SITE_TITLE },
   image: new URL(coverImage.src, Astro.site).href,
   mainEntityOfPage: new URL(urlDoPost(post), Astro.site).href,
@@ -96,7 +102,24 @@ const jsonLd = {
       <div
         class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-tinta-fraca"
       >
-        <span>Por <strong class="text-tinta-suave">{author}</strong></span>
+        <span>
+          Por{' '}
+          {
+            ehDoEditor ? (
+              <>
+                <a
+                  href="/sobre/"
+                  class="font-bold text-tinta-suave underline decoration-borda underline-offset-2 transition-colors hover:text-obra-600"
+                >
+                  {author}
+                </a>
+                , editor
+              </>
+            ) : (
+              <strong class="text-tinta-suave">{author}</strong>
+            )
+          }
+        </span>
         <span aria-hidden="true">•</span>
         <time datetime={pubDate.toISOString()}>{formatarData(pubDate)}</time>
         <span aria-hidden="true">•</span>

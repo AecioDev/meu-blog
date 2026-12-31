@@ -209,6 +209,9 @@ function montarCard(card) {
   if (card.origem === 'pauta') {
     meta.append(el('span', 'chip pauta', 'só pauta'));
   }
+  if (card.textoPronto) {
+    meta.append(el('span', 'chip', 'texto pronto'));
+  }
   // post que já está no ar mas caiu numa coluna de pendência
   if (card.noAr && card.etapa !== 'publicado') {
     meta.append(el('span', 'chip', 'no ar'));
@@ -408,6 +411,12 @@ function abrirDetalhe(card) {
       if (p.situacao !== 'resolvido') continue;
       if (prontos.some((x) => x.chave === p.chave)) continue;
       prontos.push(p);
+    }
+    // o que já está no post entra na lista mesmo sem ser reconhecido no
+    // texto: fora dela, gravar apagaria o produto do post sem avisar
+    for (const chave of card.jaVinculados || []) {
+      if (prontos.some((x) => x.chave === chave)) continue;
+      prontos.push({ chave, nome: estado.catalogo[chave]?.nome || chave });
     }
 
     alvo.append(el('h3', null, 'Bloco "Onde comprar" do post'));
@@ -1016,6 +1025,13 @@ function desenharPendenciasCatalogo() {
       b.addEventListener('click', () =>
         abrirFormularioProduto(p.produto || { nome: p.nome }, p.produto ? p.chave : null)
       );
+      if (p.situacao === 'nao-cadastrado') {
+        const vincular = el('button', 'btn-acao-lista', 'Já cadastrado');
+        vincular.type = 'button';
+        vincular.title = 'Aponta para um produto do catálogo e guarda este nome como apelido';
+        vincular.addEventListener('click', () => abrirVinculo(p.nome));
+        li.append(vincular);
+      }
       li.append(b);
       ul.append(li);
     }
@@ -1056,6 +1072,56 @@ function tituloJaDefinidoNaPauta(texto) {
  * contexto anotado.
  */
 function mostrarPromptDoFluxo(card, caminho, jaExistia) {
+  exibirPrompt(
+    card.textoPronto ? promptDeRevisao(card, caminho) : promptDeRedacao(card, caminho),
+    caminho,
+    jaExistia
+  );
+}
+
+/** Prompt para quando o autor já trouxe o texto: o redator revisa, não escreve. */
+function promptDeRevisao(card, caminho) {
+  const pasta = caminho.replace(/\/[^/]*$/, '');
+  const partes = [
+    'Tenho um post do blog com o texto já pronto, escrito por mim. Conduza da',
+    'revisão à publicação, parando nos pontos em que eu preciso agir.',
+    '',
+    'POST',
+    `Título: ${card.titulo}`,
+  ];
+  if (card.categoria) partes.push(`Categoria: ${card.categoria}`);
+  if (card.observacaoDaPauta) partes.push(`Contexto: ${card.observacaoDaPauta}`);
+  partes.push(
+    `Texto a revisar: ${caminho}`,
+    `Original intacto, só para comparar: ${pasta}/original-autor.md`,
+    '',
+    'REGRA PRINCIPAL',
+    'O texto é meu e já está escrito. É para olhar e revisar, não para criar:',
+    'nada de seção, passo, exemplo, dica ou parágrafo novo, nem reescrita de',
+    'estilo. O que faltar ou parecer errado vem como apontamento na resposta,',
+    'para eu decidir.',
+    '',
+    'FLUXO',
+    '1. Não acione titulos-crescendo-na-obra: o título já está definido.',
+    '2. Acione redator-crescendo-na-obra em Modo 3 — revisão de texto pronto,',
+    '   no arquivo acima.',
+    '3. PARE e me mostre o que ele corrigiu e o que ele apontou. Espere minha',
+    '   resposta.',
+    '4. Com a minha resposta, acione o redator em Modo 2 para aplicar só o',
+    '   que eu aprovar e gravar o BRIEFING PARA A ETAPA VISUAL no arquivo.',
+    '5. Só depois disso, acione gerador-imagens-crescendo-na-obra. Se eu já',
+    `   tiver colocado imagens em ${pasta}/, use as minhas.`,
+    '6. Me entregue o prompt da capa e espere — eu gero as imagens e coloco',
+    '   os arquivos na pasta do rascunho.',
+    '7. Quando eu avisar que as imagens estão prontas, publique com a skill',
+    '   publicar-post-blog-crescendo-na-obra.',
+    '8. Me mostre o resultado e não commite nem dê push sem eu aprovar',
+    '   explicitamente.'
+  );
+  return partes.join('\n');
+}
+
+function promptDeRedacao(card, caminho) {
   const partes = [
     'Vamos produzir um post novo do blog. Conduza o fluxo completo, parando',
     'nos pontos em que eu preciso agir.',
@@ -1154,14 +1220,17 @@ function mostrarPromptDoFluxo(card, caminho, jaExistia) {
     '   explicitamente.'
   );
 
-  const prompt = partes.join('\n');
+  return partes.join('\n');
+}
 
+/** Mostra o prompt no diálogo do card, com botão de copiar. */
+function exibirPrompt(prompt, caminho, jaExistia) {
   const alvo = $('#detalhe-card');
   alvo.textContent = '';
   alvo.append(el('h2', null, jaExistia ? 'Rascunho já existia' : 'Rascunho criado'));
   alvo.append(el('p', 'caminho', caminho));
   alvo.append(
-    el('p', 'ajuda', 'Cole este prompt no chat para começar. Ele conduz do título à publicação.')
+    el('p', 'ajuda', 'Cole este prompt no chat para começar. Ele conduz até a publicação.')
   );
 
   const caixa = el('div', 'corpo', prompt);
@@ -1232,6 +1301,9 @@ function abrirVinculo(nomeCitado) {
     carregar();
   });
   alvo.append(confirmar);
+
+  // chamado do detalhe do card (já aberto) ou da lista de pendências
+  if (!$('#dialogo-card').open) $('#dialogo-card').showModal();
 }
 
 function abrirFormularioProduto(produto = {}, chave = null) {
@@ -1315,15 +1387,36 @@ function abrirFormularioPauta(pauta) {
     form.categoria.value = pauta.categoria || '';
     form.observacao.value = pauta.descricao || '';
     form.experienciaPratica.value = pauta.experienciaPratica || '';
-    form.criarRascunho.parentElement.hidden = true;
-  } else {
-    form.criarRascunho.parentElement.hidden = false;
   }
   $('#dialogo-pauta').querySelector('h2').textContent = pauta
     ? 'Editar pauta'
-    : 'Nova pauta';
+    : 'Novo post';
+  aplicarModoDaPauta();
   $('#dialogo-pauta').showModal();
 }
+
+/** Mostra só os campos do modo escolhido: o redator escreve, ou texto pronto. */
+function aplicarModoDaPauta() {
+  const form = $('#form-pauta');
+  const modo = form.modo.value;
+  for (const bloco of form.querySelectorAll('[data-modo]')) {
+    bloco.hidden = bloco.dataset.modo !== modo;
+  }
+  // editando, o rascunho sai pelo botão "Iniciar rascunho" do card
+  if (form.dataset.editando) form.criarRascunho.parentElement.hidden = true;
+
+  const pronto = modo === 'pronto';
+  form.titulo.required = !pronto;
+  form.conteudo.required = pronto;
+  $('#rotulo-titulo-pauta').textContent = pronto
+    ? 'Título (pode ficar vazio se o texto começar com "# Título")'
+    : 'Tema / título provisório';
+  $('#salvar-pauta').textContent = pronto ? 'Criar rascunho para revisão' : 'Salvar pauta';
+}
+
+$$('#form-pauta input[name=modo]').forEach((r) =>
+  r.addEventListener('change', aplicarModoDaPauta)
+);
 
 $('#abrir-nova-pauta').addEventListener('click', () => {
   abrirFormularioPauta(null);
@@ -1531,26 +1624,39 @@ $('#form-pauta').addEventListener('submit', async (evento) => {
       observacao: form.observacao.value,
       experienciaPratica: form.experienciaPratica.value,
     };
+    const textoPronto = form.modo.value === 'pronto';
+    if (textoPronto) {
+      corpo.textoPronto = true;
+      corpo.conteudo = form.conteudo.value;
+      corpo.descricao = form.descricao.value;
+    }
 
+    let r;
     if (editando) {
-      const r = await api(`/api/pautas/${encodeURIComponent(editando)}`, {
+      r = await api(`/api/pautas/${encodeURIComponent(editando)}`, {
         method: 'PUT',
         body: JSON.stringify(corpo),
       });
-      if (r.slugMantido) {
+      if (r.slugMantido && !textoPronto) {
         alert(
           'Título alterado. A pasta do rascunho continua com o nome antigo, ' +
             'porque renomear quebraria o que já foi escrito.'
         );
       }
     } else {
-      await api('/api/pautas', {
+      r = await api('/api/pautas', {
         method: 'POST',
         body: JSON.stringify({ ...corpo, criarRascunho: form.criarRascunho.checked }),
       });
     }
     $('#dialogo-pauta').close();
     await carregar();
+
+    // com o texto já no lugar, o próximo passo é sempre chamar o redator
+    if (textoPronto) {
+      const card = estado.cards.find((c) => c.slug === r.slug);
+      if (card) mostrarPromptDoFluxo(card, card.caminho, false);
+    }
   } catch (e) {
     erro.textContent = e.message;
     erro.hidden = false;

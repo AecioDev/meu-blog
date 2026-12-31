@@ -1109,6 +1109,47 @@ dialog textarea {
   color: var(--tinta);
 }
 
+/* os rótulos têm display próprio, que venceria o atributo hidden */
+#form-pauta [hidden] {
+  display: none;
+}
+
+/* escolha de quem escreve o texto, no topo do formulário de pauta */
+.modo-pauta {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 10px 0 12px;
+  border-radius: 10px;
+  background: var(--creme-forte);
+}
+.modo-pauta label {
+  flex: 1;
+  margin: 0;
+  cursor: pointer;
+}
+.modo-pauta input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.modo-pauta span {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 7px;
+  text-align: center;
+  color: var(--tinta-suave);
+}
+.modo-pauta input:checked + span {
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 1px 3px rgb(44 33 24 / 0.18);
+}
+.modo-pauta input:focus-visible + span {
+  outline: 2px solid var(--obra);
+}
+
 dialog menu {
   display: flex;
   justify-content: flex-end;
