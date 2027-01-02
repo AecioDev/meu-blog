@@ -8,6 +8,7 @@ coverImage: "./capa.jpg"
 coverImageAlt: "Ilustração de um acionador de válvula de descarga de parede, com botão central e uma tampinha redonda em cada lateral, sobre fundo azul"
 featured: false
 draft: false
+videoUrl: "https://youtu.be/XFm-1cntieo"
 materiais:
   - acabamento-valvula-docol-branco
   - jogo-de-chave-de-fenda-e-phillips-7-pecas-tramontina

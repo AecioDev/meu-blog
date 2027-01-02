@@ -46,6 +46,11 @@ const posts = defineCollection({
        * logo abaixo da lista de materiais. O painel preenche este campo.
        */
       materiais: z.array(z.string()).optional(),
+      /**
+       * Link do vídeo deste tutorial no YouTube (ex.: https://youtu.be/...).
+       * Quando preenchido, renderiza o player incorporado no topo do post.
+       */
+      videoUrl: z.url().optional(),
     }),
 });
 
